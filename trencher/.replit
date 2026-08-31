@@ -1,0 +1,21 @@
+run = "npm run dev"
+entrypoint = "src/app/page.tsx"
+modules = ["nodejs-22", "postgresql-16"]
+
+[nix]
+channel = "stable-24_11"
+
+[env]
+NEXT_TELEMETRY_DISABLED = "1"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[deployment]
+build = ["npm", "run", "build"]
+run = ["npm", "run", "start"]
+deploymentTarget = "cloudrun"
+
+[languages.typescript]
+pattern = "**/*.{ts,tsx}"
