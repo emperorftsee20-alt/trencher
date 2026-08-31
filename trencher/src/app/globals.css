@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+/*
+ * Trencher's surface is a monitoring console, not a marketing page: dense rows,
+ * one accent colour, and colour reserved for meaning (stage, risk, direction).
+ * Anything decorative competes with the numbers.
+ */
+:root {
+  --bg: #08090c;
+  --panel: #0e1116;
+  --panel-2: #12161d;
+  --line: #1e242e;
+  --text: #e7ecf3;
+  --muted: #8b95a5;
+  --dim: #5c6675;
+  --accent: #6ee7ff;
+  --accent-dim: #2b7c8c;
+  --ok: #3ddc97;
+  --warn: #ffc857;
+  --danger: #ff6b6b;
+  --early: #a78bfa;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-early: var(--early);
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+/* Focus must stay visible: this is a keyboard-driven dashboard. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.row-hover:hover {
+  background: var(--panel-2);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin scrollbars so tall panels do not lose width to chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
