@@ -1,8 +1,13 @@
 node_modules
 .next
+.open-next
+.wrangler
 out
 .env
 .env.local
+# Wrangler reads these for `cf:preview`; they hold the same secrets as .env.local.
+.dev.vars
+.dev.vars.*
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

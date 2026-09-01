@@ -65,6 +65,81 @@ npm run probe:providers
 npm run db:generate && npm run db:migrate   # Postgres history (optional)
 ```
 
+## Deploy to Cloudflare Workers
+
+The app runs on Workers through the OpenNext adapter. `wrangler.jsonc` and `open-next.config.ts`
+hold the whole configuration; there is no R2 bucket to provision because every page and route is
+`force-dynamic`, so there is nothing to cache.
+
+```bash
+npm run cf:build     # opennextjs-cloudflare build — bundles the worker into .open-next/
+npm run cf:preview   # builds, then runs that bundle locally on workerd (wrangler dev)
+npm run cf:deploy    # builds, then opennextjs-cloudflare deploy (populate cache + wrangler deploy)
+```
+
+Every one of those starts with a build on purpose: `opennextjs-cloudflare preview` and `deploy` both
+read the compiled config out of `.open-next/.build/`, and exit with `Could not find compiled Open
+Next config` when it is not there. They never build for you.
+
+`cf:prepare` (run by all three) deletes `node_modules/sharp` and `node_modules/@img` first: they are
+native addons that esbuild cannot bundle and Workers cannot load. `npm install` puts them back. See
+the header of `scripts/cf-strip-native-image.mjs` for why `--omit=optional` is not a substitute.
+
+### From CI (Cloudflare Workers Builds)
+
+This app is a subdirectory of a repository whose root holds a Foundry/Python project and no
+`package.json`, so the build settings have to point at it explicitly:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `trencher` |
+| Build command | `node scripts/cf-strip-native-image.mjs && npx opennextjs-cloudflare build` |
+| Deploy command | `npx opennextjs-cloudflare deploy` |
+| Version command | `npx opennextjs-cloudflare upload` |
+
+The build command spells out the adapter's own CLI rather than `npm run cf:build` so that CI does not
+depend on this repo's script names. `npx wrangler deploy` also works — it is what the adapter shells
+out to — but the adapter command is the documented entry point and it populates the cache first.
+`upload` is the same thing without promoting the version, which is what non-production branches want.
+
+There is no `npm ci` in the build command: Workers Builds already runs `npm clean-install` on the root
+directory before it hands over. Adding another one just installs 595 packages a second time.
+
+Keep build and deploy in their own fields. Putting the build into the deploy command field skips the
+build step, and both then run from the repository root where `npm` finds no `package.json` at all.
+
+A build command is not optional here: `.open-next/` is git-ignored, so the worker bundle only exists
+if CI builds it. With no build and the wrong root, `wrangler deploy` runs against a tree with no
+`wrangler.jsonc` in sight and fails with `Could not detect a directory containing static files` — it
+fell back to guessing the project was an assets-only Worker, because nothing told it there was a
+`main` to deploy. Node is pinned by `.nvmrc` because Next 16 requires >= 20.9.
+
+`wrangler.jsonc` and `open-next.config.ts` must both be committed for CI to work at all: when either
+is missing the adapter tries to *ask* whether it should create one, which a non-interactive build
+cannot answer.
+
+Secrets are **not** in `wrangler.jsonc` — `vars` there is plaintext. Set each one on the worker
+(dashboard → the worker → Settings → Variables and Secrets, or from a machine that is logged in):
+
+```bash
+npx wrangler secret put XAI_API_KEY      # repeat for every key you use
+npx wrangler secret put DATABASE_URL
+npx wrangler secret put SCAN_TOKEN
+```
+
+For `cf:preview`, put the same values in `.dev.vars` (git-ignored, same format as `.env.local`).
+
+Two things differ from a long-lived Node deploy:
+
+- **`DATABASE_URL` must speak HTTP.** Workers has no TCP sockets, so `src/db/index.ts` selects the
+  `neon-http` driver there and the `postgres-js` path is never bundled. A plain Postgres host will
+  fail to connect and the app falls back to memory-only.
+- **The background scanner cannot run.** `SCANNER_ENABLED` is pinned to `0` in `wrangler.jsonc`
+  because the `setInterval` loops in `src/pipeline/scanner.ts` need a process that outlives a
+  request. Drive scanning externally instead — any scheduler that can issue
+  `curl -X POST https://<worker>/api/scan -H "Authorization: Bearer $SCAN_TOKEN"` on the cadence you
+  want. With no scheduler the board simply stays empty and `/providers` says why.
+
 ## What it will not do
 
 - Build, sign or send a transaction. `netEdgePct` is an estimate after round-trip fees, price impact

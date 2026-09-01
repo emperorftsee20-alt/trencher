@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trencher",
+  "main": ".open-next/worker.js",
+  // >= 2024-09-23 is required for nodejs_compat v2, which is what lets the
+  // Next server bundle run at all.
+  "compatibility_date": "2025-09-23",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // Workers has no long-lived process, so the in-process setInterval loops in
+    // src/pipeline/scanner.ts can never tick between requests. Leave them off
+    // and drive scanning externally (POST /api/scan with SCAN_TOKEN).
+    "SCANNER_ENABLED": "0"
+  }
+}
