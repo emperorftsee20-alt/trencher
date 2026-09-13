@@ -1,0 +1,32 @@
+{
+  "name": "crosschain-flashloan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live cross-chain arbitrage engine: DEX scanner -> opportunity detector -> profit calculator -> flash loan -> DEX arbitrage -> repay -> Relay cross-chain settlement -> ZeroDev sponsored execution -> profit receiver. Ethereum, Base, Arbitrum, Robinhood Chain (BSV/CORE best-effort).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "scan": "tsx src/index.ts scan",
+    "quote": "tsx src/index.ts quote",
+    "arbitrage": "tsx src/index.ts arbitrage",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "17.4.2",
+    "tslib": "2.8.1",
+    "viem": "2.56.0",
+    "@zerodev/ecdsa-validator": "^5.4.9",
+    "@zerodev/sdk": "^5.5.10"
+  },
+  "devDependencies": {
+    "@types/node": "26.4.0",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.12",
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
+  }
+}
