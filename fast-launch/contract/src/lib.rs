@@ -153,7 +153,9 @@ impl Contract {
         }
     }
 
-    /// Record a launch's immutable parameters. The fee split is fixed here and can never be
+    /// Record a launch's immutable parameters. **Owner-gated:** only the protocol owner (the
+    /// launch orchestrator) may register, so nobody can squat a `token_id` and assign themselves
+    /// as `creator` to siphon its routed fees. The fee split is fixed here and can never be
     /// changed — there is deliberately no setter. A token can only be registered once.
     pub fn register_launch(
         &mut self,
@@ -167,6 +169,10 @@ impl Contract {
         holder_bps: u16,
         socials: Option<Socials>,
     ) {
+        require!(
+            env::predecessor_account_id() == self.owner_id,
+            "only the owner can register launches"
+        );
         assert!(
             !self.launches.contains_key(&token_id),
             "launch already registered"
@@ -478,6 +484,24 @@ mod tests {
             7000,
             2000,
             500, // sums to 9500, not 10000
+            None,
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "only the owner can register launches")]
+    fn register_launch_rejects_non_owner() {
+        let mut c = new_contract("owner.testnet");
+        set_predecessor("attacker.testnet"); // squatter trying to claim a token_id
+        c.register_launch(
+            acct("tok.testnet"),
+            acct("attacker.testnet"),
+            "Test".into(),
+            "TST".into(),
+            None,
+            10000,
+            0,
+            0,
             None,
         );
     }
