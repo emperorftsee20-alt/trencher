@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explore launches — FastLaunch</title>
+<meta name="description" content="Live fair-launch tokens on NEAR — price, volume and holders, pulled client-side." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">◈</span> FastLaunch</a>
+    <div class="navlinks">
+      <a href="index.html#how">How it works</a>
+      <a href="explore.html">Explore</a>
+      <a href="index.html#compare">Why us</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <a class="btn btn-primary" href="create.html">Launch a token</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="eyebrow">Explore</div>
+    <h2>Live launches on NEAR</h2>
+    <p class="lead">Every token launched through FastLaunch — full supply in a permanent pool, no presale. Prices and volume are read client-side from on-chain view calls and DexScreener. No accounts, no tracking.</p>
+
+    <div class="koth" id="koth"></div>
+
+    <div class="toolbar">
+      <div class="search"><input class="inp" id="q" placeholder="Search name or ticker…" /></div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-sort="new">New</button>
+        <button class="tab" data-sort="watch">🔥 Most watched</button>
+        <button class="tab" data-sort="buy">Most bought</button>
+        <button class="tab" data-sort="gain">Gainers</button>
+        <button class="tab" data-sort="lose">Losers</button>
+      </div>
+    </div>
+
+    <div class="feed" id="feed"></div>
+    <div class="note">Sample data shown for layout. The live feed wires to on-chain view calls once the router contract ships.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
+    <span class="badge-oss">open source · built in public</span>
+    <span>© 2026 · FastLaunch</span>
+  </div>
+</footer>
+<script>
+(function(){
+  // sample data — replaced by on-chain view calls when the router ships.
+  // socials = the links the creator entered on the Create form at launch
+  // (real build reads them from token metadata; any leg left unset is hidden).
+  // watchers = wallets watching the token; buys = 24h buy count. Real build reads
+  // both from the router (watch list + swap events); demo numbers here.
+  var TOKENS=[
+    {name:"Comet",sym:"CMET",ic:"☄️",price:"0.00042",chg:+38.4,vol:"128K",holders:"612",age:"2h",watchers:1840,buys:512,socials:{x:"https://x.com/cometdemo",tg:"https://t.me/cometdemo",dc:"https://discord.gg/cometdemo",web:"https://cometdemo.xyz"}},
+    {name:"Near Doge",sym:"NDOGE",ic:"🐕",price:"0.00915",chg:+12.1,vol:"84K",holders:"421",age:"6h",watchers:920,buys:288,socials:{x:"https://x.com/neardoge",tg:"https://t.me/neardoge"}},
+    {name:"Proton",sym:"PRTN",ic:"⚛️",price:"0.1320",chg:-4.7,vol:"210K",holders:"1.2K",age:"1d",watchers:1320,buys:604,socials:{web:"https://proton.build"}},
+    {name:"Aurora Fox",sym:"FOX",ic:"🦊",price:"0.00061",chg:+5.3,vol:"41K",holders:"288",age:"9h",watchers:410,buys:176,socials:{x:"https://x.com/aurorafox",dc:"https://discord.gg/aurorafox"}},
+    {name:"Green Candle",sym:"GRN",ic:"🟢",price:"0.0247",chg:+91.2,vol:"356K",holders:"2.0K",age:"3h",watchers:2600,buys:890},
+    {name:"Rhea Pool",sym:"RHEA",ic:"🌊",price:"0.0088",chg:-1.2,vol:"73K",holders:"506",age:"2d",watchers:560,buys:132,socials:{tg:"https://t.me/rheapool",web:"https://rhea.finance"}}
+  ];
+  // parse "356K" / "1.2K" / "2.0M" → number, for sorting on display strings.
+  function num(s){
+    if(typeof s==='number')return s;
+    var m=String(s).trim().match(/^([\d.]+)\s*([KMB]?)/i);
+    if(!m)return 0;
+    var n=parseFloat(m[1])||0,u=(m[2]||'').toUpperCase();
+    return n*(u==='B'?1e9:u==='M'?1e6:u==='K'?1e3:1);
+  }
+  var feed=document.getElementById('feed'),q=document.getElementById('q'),sort='new';
+  function socialRow(s){
+    if(!s)return '';
+    var items=[];
+    if(s.x)items.push('<a href="'+s.x+'" target="_blank" rel="noopener noreferrer" title="X">𝕏</a>');
+    if(s.tg)items.push('<a href="'+s.tg+'" target="_blank" rel="noopener noreferrer" title="Telegram">TG</a>');
+    if(s.dc)items.push('<a href="'+s.dc+'" target="_blank" rel="noopener noreferrer" title="Discord">Discord</a>');
+    if(s.web)items.push('<a href="'+s.web+'" target="_blank" rel="noopener noreferrer" title="Website">Web</a>');
+    return items.length?'<div class="tkn-social">'+items.join('')+'</div>':'';
+  }
+  function card(t){
+    var up=t.chg>=0;
+    return '<div class="tkn" data-href="trade.html?t='+t.sym+'" role="link" tabindex="0">'
+      +'<div class="tkn-head"><div class="tlogo">'+t.ic+'</div>'
+      +'<div><div class="tkn-name">'+t.name+'</div><div class="tkn-sym">$'+t.sym+' · '+t.age+'</div></div></div>'
+      +'<div class="tkn-price"><span class="p">'+t.price+' <span style="color:var(--faint);font-size:12px">Ⓝ</span></span>'
+      +'<span class="chg '+(up?'up':'down')+'">'+(up?'▲ ':'▼ ')+Math.abs(t.chg)+'%</span></div>'
+      +'<div class="tkn-stats"><div><span>Volume 24h</span>'+t.vol+' Ⓝ</div>'
+      +'<div style="text-align:right"><span>Holders</span>'+t.holders+'</div></div>'
+      +socialRow(t.socials)+'</div>';
+  }
+  // King of the Hill = the token with the most momentum right now. Demo blend of
+  // 24h buys + watchers + positive price move; real build ranks on router metrics.
+  function momentum(t){return t.buys + t.watchers*0.5 + Math.max(t.chg,0)*4;}
+  function renderKoth(){
+    var koth=document.getElementById('koth'); if(!koth)return;
+    var t=TOKENS.slice().sort(function(a,b){return momentum(b)-momentum(a);})[0];
+    if(!t){koth.style.display='none';return;}
+    var up=t.chg>=0;
+    koth.innerHTML='<div class="koth-in">'
+      +'<div class="koth-crown">👑</div>'
+      +'<div class="koth-logo">'+t.ic+'</div>'
+      +'<div class="koth-id"><div class="eyebrow">King of the Hill</div>'
+      +'<div class="koth-name">'+t.name+'</div>'
+      +'<div class="koth-sym">$'+t.sym+' · '+t.age+'</div></div>'
+      +'<div class="koth-stats">'
+      +'<div class="koth-stat"><div class="k">Price</div><div class="v">'+t.price+' Ⓝ</div></div>'
+      +'<div class="koth-stat"><div class="k">24h</div><div class="v '+(up?'up':'down')+'" style="color:'+(up?'var(--accent)':'var(--danger)')+'">'+(up?'▲ ':'▼ ')+Math.abs(t.chg)+'%</div></div>'
+      +'<div class="koth-stat"><div class="k">Volume</div><div class="v">'+t.vol+' Ⓝ</div></div>'
+      +'<div class="koth-stat"><div class="k">Watchers</div><div class="v">'+num(t.watchers).toLocaleString()+'</div></div>'
+      +'<a class="btn btn-primary" href="trade.html?t='+t.sym+'">Trade →</a>'
+      +'</div></div>';
+  }
+  function render(){
+    var list=TOKENS.slice(),term=(q.value||'').toLowerCase();
+    if(term)list=list.filter(function(t){return (t.name+t.sym).toLowerCase().indexOf(term)>-1});
+    if(sort==='watch')list.sort(function(a,b){return b.watchers-a.watchers});
+    else if(sort==='buy')list.sort(function(a,b){return b.buys-a.buys});
+    else if(sort==='gain')list.sort(function(a,b){return b.chg-a.chg});
+    else if(sort==='lose')list.sort(function(a,b){return a.chg-b.chg});
+    // 'new' keeps authored order (newest first)
+    feed.innerHTML=list.length?list.map(card).join(''):'<div class="empty">No tokens match “'+term+'”.</div>';
+  }
+  q.addEventListener('input',render);
+  // cards are divs (so social <a>s can nest) — navigate on click, except when a
+  // community link inside the card was clicked (let it open in its own tab).
+  feed.addEventListener('click',function(e){
+    if(e.target.closest('.tkn-social'))return;
+    var c=e.target.closest('.tkn'); if(c&&c.dataset.href)location.href=c.dataset.href;
+  });
+  feed.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var c=e.target.closest('.tkn'); if(c&&c.dataset.href){e.preventDefault();location.href=c.dataset.href;}
+  });
+  document.getElementById('tabs').addEventListener('click',function(e){
+    var b=e.target.closest('.tab'); if(!b)return;
+    [].forEach.call(this.children,function(c){c.classList.remove('on')});
+    b.classList.add('on'); sort=b.dataset.sort; render();
+  });
+  renderKoth();
+  render();
+})();
+</script>
+</body>
+</html>

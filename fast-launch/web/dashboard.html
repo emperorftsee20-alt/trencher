@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Creator dashboard — FastLaunch</title>
+<meta name="description" content="Claim your creator fees and tune your fee split — buyback and holder rewards — for your NEAR launches." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">◈</span> FastLaunch</a>
+    <div class="navlinks">
+      <a href="index.html#how">How it works</a>
+      <a href="explore.html">Explore</a>
+      <a href="index.html#compare">Why us</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn btn-ghost" data-connect>Connect wallet</button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+
+    <!-- not connected -->
+    <div class="connect-gate" id="gate">
+      <div class="ic">◈</div>
+      <h2>Creator dashboard</h2>
+      <p>Connect your NEAR wallet to see your launches and claim accrued fees. Fee splits are fixed at launch and shown read-only.</p>
+      <button class="btn btn-primary" data-connect>Connect wallet</button>
+    </div>
+
+    <!-- connected -->
+    <div id="dash" style="display:none">
+      <div class="eyebrow">Creator dashboard</div>
+      <h2>Your launches</h2>
+      <p class="lead">You keep up to 90% of every trading fee. Split it across claimable wNEAR, auto-buyback &amp; burn, and holder rewards — protocol keeps a flat 10%.</p>
+
+      <div class="dash-grid">
+        <div class="dcard claim">
+          <div class="k">Claimable now</div>
+          <div class="big-n accent">42.7<span class="u">Ⓝ</span></div>
+          <div class="sub-n">≈ $203 across 3 tokens</div>
+          <button class="btn btn-primary" id="claimAll" style="width:100%;margin-top:16px">Claim all fees</button>
+        </div>
+        <div class="dcard">
+          <div class="k">Total fees earned</div>
+          <div class="big-n">318.4<span class="u">Ⓝ</span></div>
+          <div class="sub-n">since first launch</div>
+        </div>
+        <div class="dcard">
+          <div class="k">Bought back &amp; burned</div>
+          <div class="big-n">1.24M<span class="u">tokens</span></div>
+          <div class="sub-n">via auto-buyback</div>
+        </div>
+      </div>
+
+      <div class="holdings" id="holdings">
+        <div class="hrow head">
+          <div>Token</div><div>Price</div><div class="hide-sm">Fees earned</div><div>Claimable</div><div>Fee split</div>
+        </div>
+      </div>
+      <div class="note">Sample data shown for layout. Real balances load from the router's view methods once it ships.</div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
+    <span class="badge-oss">open source · built in public</span>
+    <span>© 2026 · FastLaunch</span>
+  </div>
+</footer>
+<script src="wallet.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

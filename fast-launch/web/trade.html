@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trade — FastLaunch</title>
+<meta name="description" content="Swap fair-launch NEAR tokens. 1% fee, permanent liquidity, no accounts." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">◈</span> FastLaunch</a>
+    <div class="navlinks">
+      <a href="index.html#how">How it works</a>
+      <a href="explore.html">Explore</a>
+      <a href="index.html#compare">Why us</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <button class="btn btn-ghost" data-connect>Connect wallet</button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="eyebrow">Trade</div>
+    <h2 id="pairTitle">Swap $CMET</h2>
+    <p class="lead">Every swap routes through the token's permanent Rhea pool. A flat 1% trading fee funds the creator, holder rewards and the buyback — 10% goes to the protocol treasury.</p>
+
+    <div class="trade-grid">
+      <!-- chart + token info -->
+      <div class="panel">
+        <div class="chart-head">
+          <div class="tlogo" id="tLogo">☄️</div>
+          <div>
+            <div class="tkn-name" id="tName">Comet</div>
+            <div class="tkn-sym" id="tSym">$CMET · wNEAR pair</div>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div class="tkn-name mono">0.00042 Ⓝ</div>
+            <div class="chg up" style="display:inline-block;margin-top:4px">▲ 38.4%</div>
+          </div>
+        </div>
+        <div class="chart-body">price chart — GeckoTerminal embed wires here</div>
+        <div class="tkn-meta">
+          <div><div class="k">Liquidity</div><div class="val">54.2K Ⓝ</div></div>
+          <div><div class="k">Volume 24h</div><div class="val">128K Ⓝ</div></div>
+          <div><div class="k">Holders</div><div class="val">612</div></div>
+          <div><div class="k">Market cap</div><div class="val">420K Ⓝ</div></div>
+        </div>
+        <div class="tkn-meta">
+          <div><div class="k">Total supply</div><div class="val" id="tSupply">—</div></div>
+          <div><div class="k">Fees collected</div><div class="val" id="tFees">—</div></div>
+          <div><div class="k">Burned 🔥</div><div class="val" id="tBurned">—</div></div>
+          <div><div class="k">Supply after burn</div><div class="val accent" id="tNet">—</div></div>
+        </div>
+        <div class="holders">
+          <div class="holders-head">
+            <span class="k">Holder distribution</span>
+            <span class="hint" id="hHint">—</span>
+          </div>
+          <div class="hbar">
+            <span class="h-lp" id="hbLp"></span>
+            <span class="h-top" id="hbTop"></span>
+            <span class="h-mid" id="hbMid"></span>
+            <span class="h-rest" id="hbRest"></span>
+          </div>
+          <div class="hleg">
+            <div class="row"><span class="dot h-lp"></span> Liquidity pool <b id="hLp">—</b></div>
+            <div class="row"><span class="dot h-top"></span> Top 10 holders <b id="hTop">—</b></div>
+            <div class="row"><span class="dot h-mid"></span> Next 11–100 <b id="hMid">—</b></div>
+            <div class="row"><span class="dot h-rest"></span> Everyone else <b id="hRest">—</b></div>
+          </div>
+        </div>
+        <div class="scanrow" id="socialRow">
+          <span class="k">Community</span>
+          <a class="scan" id="soX" href="#" target="_blank" rel="noopener noreferrer">𝕏 ↗</a>
+          <a class="scan" id="soTg" href="#" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+          <a class="scan" id="soDc" href="#" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+          <a class="scan" id="soWeb" href="#" target="_blank" rel="noopener noreferrer">Website ↗</a>
+        </div>
+        <div class="scanrow" id="scanRow">
+          <span class="k">View on</span>
+          <a class="scan" id="scDex" href="https://dexscreener.com/near" target="_blank" rel="noopener noreferrer">DexScreener ↗</a>
+          <a class="scan" id="scGecko" href="https://www.geckoterminal.com/near/pools" target="_blank" rel="noopener noreferrer">GeckoTerminal ↗</a>
+          <a class="scan" id="scRhea" href="https://rhea.finance" target="_blank" rel="noopener noreferrer">Rhea ↗</a>
+          <a class="scan" id="scExp" href="https://nearblocks.io" target="_blank" rel="noopener noreferrer">NEAR Explorer ↗</a>
+        </div>
+      </div>
+
+      <!-- swap panel -->
+      <div class="panel swap">
+        <div class="swap-title"><h3>Swap</h3><span class="bbtag" id="sideTag">BUY</span></div>
+        <div class="swfield">
+          <div class="top"><span id="fromLbl">You pay</span><span>balance: —</span></div>
+          <div class="swap-row">
+            <input class="swap-amt" id="fromAmt" placeholder="0.0" inputmode="decimal" />
+            <span class="asset" id="fromAsset"><span class="d">Ⓝ</span> wNEAR</span>
+          </div>
+        </div>
+        <div class="swap-mid"><button class="arr" id="flip" title="Flip direction">↓</button></div>
+        <div class="swfield">
+          <div class="top"><span>You receive (est.)</span><span>slippage 1%</span></div>
+          <div class="swap-row">
+            <input class="swap-amt" id="toAmt" placeholder="0.0" readonly />
+            <span class="asset" id="toAsset"><span class="d">☄️</span> CMET</span>
+          </div>
+        </div>
+        <div class="sd">
+          <div class="row"><span>Rate</span><b>1 Ⓝ ≈ 2,380 CMET</b></div>
+          <div class="row"><span>Trading fee (1%)</span><b id="feeVal">—</b></div>
+          <div class="row"><span>Min. received</span><b id="minVal">—</b></div>
+          <div class="row"><span>Route</span><b>Rhea DCL · direct</b></div>
+        </div>
+        <button class="btn btn-primary" id="swapBtn" style="width:100%">Connect wallet to swap</button>
+        <div class="note" id="swapMsg" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
+    <span class="badge-oss">open source · built in public</span>
+    <span>© 2026 · FastLaunch</span>
+  </div>
+</footer>
+<script src="wallet.js"></script>
+<script>
+(function(){
+  var RATE=2380, FEE=0.01;
+  var from=document.getElementById('fromAmt'),to=document.getElementById('toAmt');
+  var fee=document.getElementById('feeVal'),min=document.getElementById('minVal');
+  var side='buy',sideTag=document.getElementById('sideTag'),fromLbl=document.getElementById('fromLbl');
+  var fromAsset=document.getElementById('fromAsset'),toAsset=document.getElementById('toAsset');
+  var NEAR='<span class="d">Ⓝ</span> wNEAR', TOK='<span class="d">☄️</span> CMET';
+
+  function calc(){
+    var v=parseFloat(from.value)||0;
+    var out=side==='buy'?v*RATE*(1-FEE):v/RATE*(1-FEE);
+    to.value=v?out.toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5}):'';
+    fee.textContent=v?(v*FEE).toLocaleString(undefined,{maximumFractionDigits:5})+(side==='buy'?' Ⓝ':' CMET'):'—';
+    min.textContent=v?(out*0.99).toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5})+(side==='buy'?' CMET':' Ⓝ'):'—';
+  }
+  from.addEventListener('input',calc);
+  document.getElementById('flip').addEventListener('click',function(){
+    side=side==='buy'?'sell':'buy';
+    sideTag.textContent=side.toUpperCase();
+    fromLbl.textContent='You pay';
+    fromAsset.innerHTML=side==='buy'?NEAR:TOK;
+    toAsset.innerHTML=side==='buy'?TOK:NEAR;
+    from.value='';to.value='';calc();
+  });
+
+  var conn=document.getElementById('connect'),btn=document.getElementById('swapBtn'),msg=document.getElementById('swapMsg');
+  function refresh(){ btn.textContent = window.FLWallet&&FLWallet.get() ? 'Swap' : 'Connect wallet to swap'; }
+  window.addEventListener('fl:wallet',refresh); refresh();
+  btn.addEventListener('click',function(){
+    if(!(window.FLWallet&&FLWallet.get())){FLWallet.open();return;}
+    msg.style.display='flex';
+    msg.textContent='UI only — signing not wired yet. Next: near wallet-selector → router.swap(side='+side+', amount='+(from.value||0)+', min_out).';
+  });
+
+  // pick token from ?t= (explore links) — layout only for now
+  var t=new URLSearchParams(location.search).get('t');
+  if(t){t=t.toUpperCase();document.getElementById('pairTitle').textContent='Swap $'+t;document.getElementById('tSym').textContent='$'+t+' · wNEAR pair';}
+
+  // token community links — the X / Telegram / Discord / Website the creator entered on
+  // the Create form at launch. Demo values here; the real build reads them from the
+  // token's on-chain metadata (router.get_launch(token_id).socials). Hide any that are unset.
+  var SOCIALS={x:'https://x.com/cometdemo',tg:'https://t.me/cometdemo',dc:'https://discord.gg/cometdemo',web:'https://cometdemo.xyz'};
+  (function(){
+    var map={soX:SOCIALS.x,soTg:SOCIALS.tg,soDc:SOCIALS.dc,soWeb:SOCIALS.web};
+    Object.keys(map).forEach(function(id){
+      var el=document.getElementById(id); if(!el)return;
+      if(map[id]){el.href=map[id];}else{el.style.display='none';}
+    });
+  })();
+
+  // token supply & burn info — shown in the token-info panel.
+  // Demo values; the real build reads them from view calls:
+  //   supply0  = token.ft_total_supply()                  (initial 1B, minted once, never re-minted)
+  //   burned   = balance of the burn account (null.near / router burn sink)
+  //   feesN    = router.get_launch(token_id).fees_collected  (lifetime trading fees, in wNEAR)
+  // Supply after burn = supply0 - burned (supply only ever shrinks via auto-buyback&burn).
+  var SUPPLY0=1000000000, BURNED=12400000, FEES_N=342;
+  function compact(n){
+    if(n>=1e9)return (n/1e9).toLocaleString(undefined,{maximumFractionDigits:2})+'B';
+    if(n>=1e6)return (n/1e6).toLocaleString(undefined,{maximumFractionDigits:2})+'M';
+    if(n>=1e3)return (n/1e3).toLocaleString(undefined,{maximumFractionDigits:2})+'K';
+    return n.toLocaleString();
+  }
+  (function(){
+    var net=SUPPLY0-BURNED;
+    var set=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v;};
+    set('tSupply',compact(SUPPLY0));
+    set('tFees',FEES_N.toLocaleString()+' Ⓝ');
+    set('tBurned',compact(BURNED));
+    set('tNet',compact(net));
+  })();
+
+  // holder distribution — % of total supply held by the permanent LP, the top 10
+  // wallets, the next 11–100, and everyone else. Demo values; the real build reads
+  // balances from the token's holder set (indexer / router.get_holders(token_id)).
+  // Concentration hint judges the top-10 share of the *circulating* (non-LP) supply.
+  var HOLD={lp:58,top:8,mid:20,rest:14}; // must total 100
+  (function(){
+    var setW=function(id,v){var el=document.getElementById(id);if(el)el.style.width=v+'%';};
+    var setT=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v+'%';};
+    setW('hbLp',HOLD.lp);setW('hbTop',HOLD.top);setW('hbMid',HOLD.mid);setW('hbRest',HOLD.rest);
+    setT('hLp',HOLD.lp);setT('hTop',HOLD.top);setT('hMid',HOLD.mid);setT('hRest',HOLD.rest);
+    var circ=100-HOLD.lp, top10=circ?Math.round(HOLD.top/circ*100):0;
+    var hint=document.getElementById('hHint'); if(hint){
+      hint.className='hint '+(top10<=20?'ok':top10<=40?'warn':'bad');
+      hint.textContent=(top10<=20?'Healthy spread':top10<=40?'Moderately concentrated':'Concentrated')
+        +' · top 10 hold '+top10+'% of circulating';
+    }
+  })();
+
+  // scanner deep-links. FastLaunch seeds a real Rhea pool at launch, so DexScreener
+  // and GeckoTerminal auto-index the token on NEAR mainnet. Once the router returns
+  // the token account id + pool id, point each link at that pair:
+  //   scDex.href   = 'https://dexscreener.com/near/'          + poolId;
+  //   scGecko.href = 'https://www.geckoterminal.com/near/pools/' + poolId;
+  //   scRhea.href  = 'https://rhea.finance/#/'                 + tokenId + '|wrap.near';
+  //   scExp.href   = 'https://nearblocks.io/token/'            + tokenId;
+  // (GMGN and DexTools don't index NEAR, so they're intentionally omitted.)
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FastLaunch — Fair-launch tokens on NEAR</title>
+<meta name="description" content="Fair-launch tokens on NEAR. One transaction, permanent liquidity, up to 90% of trading fees to creators." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo">◈</span> FastLaunch</a>
+    <div class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#explore">Explore</a>
+      <a href="#compare">Why us</a>
+      <a href="#" >Docs</a>
+    </div>
+    <a class="btn btn-primary" href="create.html">Launch a token</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag">Live on NEAR mainnet</span>
+      <h1>Launch a token on NEAR in <span class="grad">one transaction.</span></h1>
+      <p class="sub">Deploy a fair-launch token with permanent liquidity and keep up to <b class="accent">90%</b> of every trading fee. No presale, no team allocation, no code.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="create.html">Launch your token →</a>
+        <a class="btn btn-ghost" href="#explore">Explore launches</a>
+      </div>
+      <div class="trust">
+        <span><b>90%</b> of fees to you</span>
+        <span><b>~0.16 Ⓝ</b> to launch</span>
+        <span><b>100%</b> supply in pool</span>
+      </div>
+    </div>
+    <!-- launch card -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">// new_launch.near</span>
+        <span class="tag">fair launch</span>
+      </div>
+      <div class="field"><label>Token name</label><div class="box">Comet <span class="ph mono">CMET</span></div></div>
+      <div class="split">
+        <div class="field"><label>Supply</label><div class="box mono">1,000,000,000</div></div>
+        <div class="field"><label>Pair</label><div class="box mono">wNEAR</div></div>
+      </div>
+      <div class="field"><label>Fee split · 90 / 10</label><div class="box"><span class="mono accent">90%</span><span class="ph mono">yours · 10% protocol</span></div></div>
+      <div class="slider-row">
+        <div class="lab"><span>YOUR 90% SHARE · SPLIT 3 WAYS</span><b class="accent">100%</b></div>
+        <div class="alloc-bar" style="margin:2px 0 12px"><span class="seg seg-c" style="width:70%"></span><span class="seg seg-b" style="width:20%"></span><span class="seg seg-h" style="width:10%"></span></div>
+        <div class="slider-hint"><span class="mono accent">70%</span> creator fee · <span class="mono" style="color:var(--violet)">20%</span> buyback&amp;burn · <span class="mono" style="color:#f5b544">10%</span> holder rewards — set at launch, locked forever.</div>
+      </div>
+      <div style="margin:16px 0 6px">
+        <div class="meta-row"><span>Liquidity</span><b>Permanent · locked</b></div>
+        <div class="meta-row"><span>Est. cost</span><b>0.161 Ⓝ</b></div>
+        <div class="meta-row"><span>Deploys in</span><b>1 signed tx</b></div>
+      </div>
+      <a class="btn btn-primary" style="width:100%;margin-top:8px" href="create.html">Sign &amp; launch</a>
+    </div>
+  </div>
+</header>
+<section class="blk" id="stats">
+  <div class="wrap">
+    <div class="eyebrow">The numbers</div>
+    <h2>Built to be the fairest launchpad on NEAR.</h2>
+    <div class="stats">
+      <div class="stat"><div class="n accent">1%</div><div class="l">Flat trading fee — 90% flows to the creator</div></div>
+      <div class="stat"><div class="n">90%</div><div class="l">Max share of trading fees to the creator</div></div>
+      <div class="stat"><div class="n">1&nbsp;tx</div><div class="l">Deploy, mint & seed liquidity at once</div></div>
+      <div class="stat"><div class="n">0&nbsp;Ⓝ</div><div class="l">Capital you provide to the pool</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Three steps. No presale, no allocation.</h2>
+    <p class="lead">The full supply goes straight into a permanent concentrated-liquidity pool. Nobody — not even us — gets a head start.</p>
+    <div class="steps">
+      <div class="step"><div class="num">01 / DEFINE</div><h3>Name your token</h3><p>Pick a name, ticker and image. Supply is fixed at 1B. That's the whole form.</p></div>
+      <div class="step"><div class="num">02 / SIGN</div><h3>One transaction</h3><p>We deploy a canonical NEP-141, mint the supply and seed a permanent Rhea pool — atomically.</p></div>
+      <div class="step"><div class="num">03 / EARN</div><h3>Collect your fees</h3><p>Trading opens instantly. Up to 90% of the 1% fee is yours — split live between claimable wNEAR and auto-buyback.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="compare">
+  <div class="wrap">
+    <div class="eyebrow">Why FastLaunch</div>
+    <h2>Everything a launchpad charges for — we don't.</h2>
+    <div class="compare">
+      <table>
+        <thead><tr><th>&nbsp;</th><th class="colhead-us">FastLaunch</th></tr></thead>
+        <tbody>
+          <tr><td class="feat">Trading fee</td><td class="us">1.0% · 90% to you</td></tr>
+          <tr><td class="feat">Creator fee share</td><td class="us">up to 90%</td></tr>
+          <tr><td class="feat">Liquidity</td><td class="us">Permanent · locked</td></tr>
+          <tr><td class="feat">Presale / team allocation</td><td class="us">None</td></tr>
+          <tr><td class="feat">Open source</td><td class="us">Fully</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="explore">
+  <div class="wrap">
+    <div class="eyebrow">Explore</div>
+    <h2>Live launches</h2>
+    <p class="lead">Real-time token feed lands here — price, volume and holders pulled client-side from on-chain view calls and DexScreener. No tracking, no accounts.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
+    <span class="badge-oss">open source · built in public</span>
+    <span>© 2026 · FastLaunch</span>
+  </div>
+</footer>
+<script>
+(function(){
+  // hero fee-split preview is static (decorative); live editor lives on create.html + dashboard.
+})();
+</script>
+</body>
+</html>

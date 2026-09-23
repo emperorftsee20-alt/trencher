@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Launch a token — FastLaunch</title>
+<meta name="description" content="Create a fair-launch token on NEAR in one transaction." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">◈</span> FastLaunch</a>
+    <div class="navlinks">
+      <a href="index.html#how">How it works</a>
+      <a href="explore.html">Explore</a>
+      <a href="index.html#compare">Why us</a>
+      <a href="#">Docs</a>
+    </div>
+    <button class="btn btn-ghost" data-connect>Connect wallet</button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="tag">Fair launch · 1 transaction</span>
+      <h1>Launch your token</h1>
+      <p>Fill the form, sign once. We deploy the token, mint the supply and seed a permanent pool — atomically.</p>
+    </div>
+
+    <form class="form-card" id="launchForm" autocomplete="off">
+      <div class="form-sec">Identity</div>
+      <div class="row2">
+        <div class="grp">
+          <label class="lbl" for="name">Token name</label>
+          <input class="inp" id="name" placeholder="Comet" maxlength="32" />
+        </div>
+        <div class="grp">
+          <label class="lbl" for="sym">Ticker</label>
+          <div class="suffix">
+            <input class="inp" id="sym" placeholder="CMET" maxlength="10" style="text-transform:uppercase" />
+            <span class="s">$</span>
+          </div>
+        </div>
+      </div>
+      <div class="grp">
+        <label class="lbl">Logo</label>
+        <label class="drop" for="logo" id="dropLbl">Drop an image or <span class="accent">browse</span> · PNG/SVG, square, ≤ 512&nbsp;KB</label>
+        <input type="file" id="logo" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden />
+      </div>
+      <div class="grp">
+        <label class="lbl" for="desc">Description <span style="color:var(--faint)">· optional</span></label>
+        <textarea class="inp" id="desc" placeholder="One line on what this token is." maxlength="180"></textarea>
+      </div>
+
+      <div class="form-sec">Launch parameters</div>
+      <div class="row2">
+        <div class="grp">
+          <label class="lbl">Total supply</label>
+          <div class="locked"><span class="v">1,000,000,000</span><span class="t">FIXED</span></div>
+        </div>
+        <div class="grp">
+          <label class="lbl" for="pair">Pair</label>
+          <select class="inp" id="pair">
+            <option value="wnear">wNEAR</option>
+            <option value="usdc">USDC</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-sec">Fee split</div>
+      <div class="grp">
+        <div class="locked"><span class="v">Trading fee <b class="accent">1%</b> · protocol keeps <b>10%</b></span><span class="t">90 / 10</span></div>
+      </div>
+      <div class="grp">
+        <div class="alloc" id="alloc">
+          <div class="alloc-hint">Split your <b class="accent">90%</b> share across three destinations. They must total <b>100%</b>.</div>
+          <div class="alloc-bar"><span class="seg seg-c" id="segC"></span><span class="seg seg-b" id="segB"></span><span class="seg seg-h" id="segH"></span></div>
+          <div class="alloc-row">
+            <label><span class="dot dot-c"></span> Creator fee <span class="sub">claimable wNEAR</span></label>
+            <input type="number" id="aC" min="0" max="100" step="5" value="70" /><span class="pct">%</span>
+          </div>
+          <div class="alloc-row">
+            <label><span class="dot dot-b"></span> Auto-buyback &amp; burn <span class="sub">deflationary</span></label>
+            <input type="number" id="aB" min="0" max="100" step="5" value="20" /><span class="pct">%</span>
+          </div>
+          <div class="alloc-row">
+            <label><span class="dot dot-h"></span> Holder rewards <span class="sub">pro-rata to holders</span></label>
+            <input type="number" id="aH" min="0" max="100" step="5" value="10" /><span class="pct">%</span>
+          </div>
+          <div class="alloc-total" id="allocTotal">Total 100% · protocol keeps a flat 10% on top</div>
+          <div class="alloc-lock">🔒 Set this now — it locks at launch and can never be changed. Buyers can trust it.</div>
+        </div>
+      </div>
+
+
+      <div class="form-sec">Socials <span style="color:var(--faint);text-transform:none;letter-spacing:0">· optional</span></div>
+      <div class="row2">
+        <div class="grp"><input class="inp" id="x" placeholder="x.com/handle" /></div>
+        <div class="grp"><input class="inp" id="tg" placeholder="t.me/group" /></div>
+      </div>
+      <div class="row2">
+        <div class="grp"><input class="inp" id="discord" placeholder="discord.gg/invite" /></div>
+        <div class="grp"><input class="inp" id="web" placeholder="https://yoursite.xyz" /></div>
+      </div>
+
+      <div class="cost">
+        <div class="meta-row"><span>Network gas</span><b>~0.0185 Ⓝ · burned</b></div>
+        <div class="meta-row"><span>Token storage</span><b>~0.1425 Ⓝ · locked, recoverable</b></div>
+        <div class="meta-row"><span>Total to launch</span><b id="total">~0.161 Ⓝ</b></div>
+        <div class="meta-row"><span>Liquidity</span><b>Permanent · locked forever</b></div>
+      </div>
+      <div class="note">The full supply goes straight into the pool. No presale, no team allocation — you pay only the chain cost, we front nothing and take no launch fee.</div>
+
+      <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;margin-top:20px">Connect wallet to launch</button>
+      <div class="note" id="formMsg" style="display:none"></div>
+    </form>
+
+
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
+    <span class="badge-oss">open source · built in public</span>
+    <span>© 2026 · FastLaunch</span>
+  </div>
+</footer>
+<script src="wallet.js"></script>
+<script>
+(function(){
+  // three-way fee-share allocation (creator / buyback / holders) — must total 100%
+  var aC=document.getElementById('aC'),aB=document.getElementById('aB'),aH=document.getElementById('aH');
+  var segC=document.getElementById('segC'),segB=document.getElementById('segB'),segH=document.getElementById('segH');
+  var allocTotal=document.getElementById('allocTotal');
+  function num(el){var v=parseInt(el.value,10);return isNaN(v)?0:Math.max(0,Math.min(100,v));}
+  function syncAlloc(){
+    var c=num(aC),b=num(aB),h=num(aH),t=c+b+h;
+    segC.style.width=c+'%';segB.style.width=b+'%';segH.style.width=h+'%';
+    if(t===100){allocTotal.textContent='Total 100% · protocol keeps a flat 10% on top';allocTotal.classList.remove('bad');}
+    else{allocTotal.textContent='Total '+t+'% — must equal 100% ('+(t>100?'over by '+(t-100):'add '+(100-t))+'%)';allocTotal.classList.add('bad');}
+  }
+  [aC,aB,aH].forEach(function(el){if(el)el.addEventListener('input',syncAlloc);});
+  syncAlloc();
+
+  var logo=document.getElementById('logo'),dl=document.getElementById('dropLbl');
+  if(logo)logo.addEventListener('change',function(){
+    if(logo.files&&logo.files[0]){dl.textContent='✓ '+logo.files[0].name;dl.style.color='var(--accent)';}
+  });
+
+  var btn=document.getElementById('submitBtn'),msg=document.getElementById('formMsg');
+  function refresh(){ btn.textContent = window.FLWallet&&FLWallet.get() ? 'Sign & launch' : 'Connect wallet to launch'; }
+  window.addEventListener('fl:wallet',refresh); refresh();
+
+  var form=document.getElementById('launchForm');
+  if(form)form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!(window.FLWallet&&FLWallet.get())){FLWallet.open();return;}
+    var name=(document.getElementById('name').value||'').trim();
+    var sym=(document.getElementById('sym').value||'').trim().toUpperCase();
+    msg.style.display='flex';
+    if(!name||!sym){msg.textContent='Add a token name and ticker first.';return;}
+    var c=num(aC),b=num(aB),h=num(aH);
+    if(c+b+h!==100){msg.textContent='Fee split must total 100% (now '+(c+b+h)+'%).';return;}
+    msg.textContent='UI only — signing not wired yet. Next: router.launch_token('+sym+', creator_bps='+c*100+', buyback_bps='+b*100+', holder_bps='+h*100+').';
+  });
+})();
+</script>
+</body>
+</html>
