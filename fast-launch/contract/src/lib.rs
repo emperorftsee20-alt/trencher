@@ -2,7 +2,11 @@
 // A buy is routed through the router: the buyer sends wNEAR here via ft_transfer_call; the
 // router skims a flat 1% trading fee, books 90% to the launch (creator/buyback/holder pool)
 // and 10% to the protocol, then forwards the remaining 99% wNEAR into the launch's Rhea/Ref
-// DCL pool to execute the swap. All fee bookkeeping is in wNEAR yocto.
+// DCL pool to execute the swap. A resolution callback (`on_swap`) then returns the correct
+// wNEAR refund to the buyer: nothing on a clean swap, and — if the swap did not execute — the
+// full amount, with the just-booked fee unbooked. This keeps NEP-141 refund semantics intact so
+// a failed buy is never charged and the router is never drained. All fee bookkeeping is in
+// wNEAR yocto.
 //
 // 1C adds accounting + payout: the launch's 90% pool cut is split at booking time into three
 // accruals — creator / buyback / holder — by the launch's immutable FeeSplit. `claim_creator_fees`
@@ -30,6 +34,8 @@ const DCL: &str = "dclv2.ref-dev.testnet";
 const FEE_BPS: u128 = 100;
 /// Gas reserved for the forwarded DCL swap (ft_transfer_call into the DEX).
 const GAS_FOR_SWAP: Gas = Gas::from_tgas(90);
+/// Gas for the swap-resolution callback (books the fee on success / refunds on failure).
+const GAS_FOR_SWAP_CB: Gas = Gas::from_tgas(20);
 /// Gas for a wNEAR ft_transfer payout leg of a claim.
 const GAS_FOR_FT_TRANSFER: Gas = Gas::from_tgas(15);
 /// Gas for the claim resolution callback (restores the accrual if the payout failed).
@@ -201,7 +207,8 @@ impl Contract {
     /// NEP-141 receiver hook. The buyer sends wNEAR here via `ft_transfer_call` on
     /// wrap.testnet with `msg` = a JSON SwapMsg. We skim the flat 1% fee, book the 90/10
     /// split (launch pool vs protocol), and forward the remaining wNEAR into the launch's
-    /// DCL pool to execute the buy.
+    /// DCL pool to execute the buy. The returned promise resolves — via `on_swap` — to the
+    /// wNEAR to refund the buyer, so the fee is only kept when the swap actually executes.
     pub fn ft_on_transfer(
         &mut self,
         sender_id: AccountId,
@@ -261,11 +268,71 @@ impl Contract {
             GAS_FOR_SWAP,
         );
 
-        // NOTE(1B): DCL sends the bought token to its caller (this router). Forwarding it on
-        // to the buyer is wired in 1B-2 once the DCL swap-return amount is resolved; on
-        // testnet the buyer withdraws it manually. `sender_id` is kept for that step.
-        let _ = &sender_id;
-        PromiseOrValue::Promise(swap)
+        // Resolve the swap: on success keep the booked fee and refund the buyer any wNEAR the
+        // DEX didn't consume; if the DEX rejected the swap (nothing swapped) unbook the fee and
+        // refund the buyer in full. The value this promise chain resolves to is what wNEAR's
+        // ft_resolve_transfer refunds to the buyer — so ft_on_transfer never returns the raw DCL
+        // used-amount (which would invert NEP-141 refund semantics and drain the router).
+        PromiseOrValue::Promise(swap.then(
+            Self::ext(env::current_account_id())
+                .with_static_gas(GAS_FOR_SWAP_CB)
+                .on_swap(m.token_id, sender_id, amount, U128(fee), U128(swap_amount)),
+        ))
+    }
+
+    /// Resolve a routed buy. The `#[callback_result]` carries the DCL `ft_transfer_call`
+    /// result, whose Ok value is the wNEAR the DEX *used*: `swap_amount` on a full swap, `0`
+    /// when the DEX rejected it (min-output not met, no pool), and the unused remainder is
+    /// already back in the router. Returns the wNEAR to refund the buyer:
+    ///   - swap executed (`used > 0`): keep the booked fee, refund only the unused remainder.
+    ///   - nothing swapped (`used == 0`) or the transfer leg failed: unbook the fee and refund
+    ///     the whole `amount` — a failed buy is never charged and never leaves wNEAR stranded.
+    /// wNEAR caps the refund at the router's real balance, so this can never over-pay a buyer.
+    #[private]
+    pub fn on_swap(
+        &mut self,
+        token_id: TokenId,
+        buyer: AccountId,
+        amount: U128,
+        fee: U128,
+        swap_amount: U128,
+        #[callback_result] res: Result<U128, PromiseError>,
+    ) -> U128 {
+        // `buyer` is retained for stage 1B-2b, which forwards the bought token (delivered by the
+        // DEX to this router) on to the buyer; that leg needs a live pool to build and verify.
+        let _ = &buyer;
+        match res {
+            Ok(used) if used.0 > 0 => U128(swap_amount.0.saturating_sub(used.0)),
+            _ => {
+                self.unbook_fee(&token_id, fee.0);
+                amount
+            }
+        }
+    }
+
+    /// Reverse one buy's booked fee (protocol cut + the launch's three accrual buckets),
+    /// recomputed with the same formulas used at booking so the reversal is exact. Called only
+    /// from `on_swap` when the swap did not execute. Saturating subtraction is defensive: within
+    /// a single transaction nothing can spend the just-booked fee before this runs.
+    fn unbook_fee(&mut self, token_id: &TokenId, fee: u128) {
+        let protocol_cut = fee * self.protocol_bps as u128 / 10_000;
+        let pool_cut = fee - protocol_cut;
+        let split = match self.launches.get(token_id) {
+            Some(l) => l.split.clone(),
+            None => return,
+        };
+        self.protocol_fees = U128(self.protocol_fees.0.saturating_sub(protocol_cut));
+        if let Some(launch) = self.launches.get_mut(token_id) {
+            launch.fees_collected = U128(launch.fees_collected.0.saturating_sub(pool_cut));
+        }
+        let creator_part = pool_cut * split.creator_bps as u128 / 10_000;
+        let buyback_part = pool_cut * split.buyback_bps as u128 / 10_000;
+        let holder_part = pool_cut - creator_part - buyback_part;
+        if let Some(accr) = self.accruals.get_mut(token_id) {
+            accr.creator = U128(accr.creator.0.saturating_sub(creator_part));
+            accr.buyback = U128(accr.buyback.0.saturating_sub(buyback_part));
+            accr.holder = U128(accr.holder.0.saturating_sub(holder_part));
+        }
     }
 
     // ---------- claims (stage 1C) ----------
@@ -403,6 +470,15 @@ mod tests {
     fn set_predecessor(who: &str) {
         let ctx = VMContextBuilder::new()
             .predecessor_account_id(acct(who))
+            .build();
+        testing_env!(ctx);
+    }
+
+    /// Enter the context of a `#[private]` self-callback (predecessor == current account).
+    fn set_self_callback() {
+        let ctx = VMContextBuilder::new()
+            .current_account_id(acct("router.testnet"))
+            .predecessor_account_id(acct("router.testnet"))
             .build();
         testing_env!(ctx);
     }
@@ -601,8 +677,85 @@ mod tests {
         );
     }
 
-    // PLACEHOLDER_CLAIM
+    // amount=1_000_000 → fee=10_000, swap_amount=990_000 (matches the booking tests above).
+    #[test]
+    fn on_swap_full_swap_keeps_fee_and_refunds_nothing() {
+        let mut c = funded(); // fee already booked by ft_on_transfer
+        set_self_callback();
+        let refund = c.on_swap(
+            acct("tok.testnet"),
+            acct("buyer.testnet"),
+            U128(1_000_000),
+            U128(10_000),
+            U128(990_000),
+            Ok(U128(990_000)), // DEX used the whole swap amount
+        );
+        assert_eq!(refund, U128(0)); // nothing to refund on a clean swap
+        // fee stays booked
+        assert_eq!(c.get_protocol_fees(), U128(1_000));
+        let a = c.get_accrual(acct("tok.testnet")).unwrap();
+        assert_eq!(a.creator, U128(6_300));
+        assert_eq!(a.buyback, U128(1_800));
+        assert_eq!(a.holder, U128(900));
+    }
 
+    #[test]
+    fn on_swap_partial_swap_refunds_only_the_unused_remainder() {
+        let mut c = funded();
+        set_self_callback();
+        let refund = c.on_swap(
+            acct("tok.testnet"),
+            acct("buyer.testnet"),
+            U128(1_000_000),
+            U128(10_000),
+            U128(990_000),
+            Ok(U128(980_000)), // DEX used 980_000, refunded 10_000 back to the router
+        );
+        assert_eq!(refund, U128(10_000)); // only the unused wNEAR goes back to the buyer
+        assert_eq!(c.get_protocol_fees(), U128(1_000)); // fee still kept
+    }
+
+    #[test]
+    fn on_swap_rejected_unbooks_fee_and_refunds_full_amount() {
+        let mut c = funded();
+        set_self_callback();
+        let refund = c.on_swap(
+            acct("tok.testnet"),
+            acct("buyer.testnet"),
+            U128(1_000_000),
+            U128(10_000),
+            U128(990_000),
+            Ok(U128(0)), // DEX rejected the swap (no pool / min-output) → nothing swapped
+        );
+        assert_eq!(refund, U128(1_000_000)); // buyer made whole
+        // fee fully unbooked — a failed buy is never charged
+        assert_eq!(c.get_protocol_fees(), U128(0));
+        let info = c.get_launch(acct("tok.testnet")).unwrap();
+        assert_eq!(info.fees_collected, U128(0));
+        let a = c.get_accrual(acct("tok.testnet")).unwrap();
+        assert_eq!(a.creator, U128(0));
+        assert_eq!(a.buyback, U128(0));
+        assert_eq!(a.holder, U128(0));
+    }
+
+    #[test]
+    fn on_swap_failed_transfer_leg_unbooks_and_refunds_full_amount() {
+        let mut c = funded();
+        set_self_callback();
+        let refund = c.on_swap(
+            acct("tok.testnet"),
+            acct("buyer.testnet"),
+            U128(1_000_000),
+            U128(10_000),
+            U128(990_000),
+            Err(PromiseError::Failed), // the ft_transfer_call leg itself failed
+        );
+        assert_eq!(refund, U128(1_000_000));
+        assert_eq!(c.get_protocol_fees(), U128(0));
+        assert_eq!(c.get_accrual(acct("tok.testnet")).unwrap().creator, U128(0));
+    }
+
+    // PLACEHOLDER_CLAIM
     /// register + one 1_000_000 buy, leaving creator=6_300, protocol=1_000 accrued.
     fn funded() -> Contract {
         let mut c = with_launch("owner.testnet", "tok.testnet", "creator.testnet");
