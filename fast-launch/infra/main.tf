@@ -79,7 +79,7 @@ resource "aws_cloudfront_function" "gate" {
   runtime = "cloudfront-js-2.0"
   comment = "Shared-code Basic Auth for the FastLaunch private beta."
   publish = true
-  code    = templatefile("${path.module}/edge/gate.js.tftpl", {
+  code = templatefile("${path.module}/edge/gate.js.tftpl", {
     gate_credentials = local.gate_credentials
   })
 }
