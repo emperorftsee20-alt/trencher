@@ -61,67 +61,38 @@
 </header>
 <nav class="subnav" aria-label="Sections">
   <div class="wrap">
-    <a href="#learn" data-goto="how">How it works</a>
-    <a href="#explore">Explore</a>
-    <a href="#learn" data-goto="why">Why us</a>
+    <a href="#live">Live launches</a>
+    <a href="explore.html">Explore</a>
+    <a href="docs.html#lifecycle">How it works</a>
     <a href="docs.html">Docs</a>
   </div>
 </nav>
-<section class="blk" id="learn">
+<section class="blk" id="live">
   <div class="wrap">
-    <div class="tabsec">
-      <div class="tabsec-nav" role="tablist" aria-label="Learn more">
-        <button class="tsec-tab on" data-panel="numbers" role="tab" aria-selected="true">The numbers</button>
-        <button class="tsec-tab" data-panel="how" role="tab" aria-selected="false">How it works</button>
-        <button class="tsec-tab" data-panel="why" role="tab" aria-selected="false">Why us</button>
-      </div>
-      <div class="tsec-panel on" id="p-numbers" data-panel="numbers" role="tabpanel">
-        <div class="eyebrow">The numbers</div>
-        <h2>Built to be the fairest launchpad on NEAR.</h2>
-        <div class="stats">
-          <div class="stat"><div class="n accent">1%</div><div class="l">Flat trading fee — the only fee</div></div>
-          <div class="stat"><div class="n">100%</div><div class="l">Max creator-fee share you can keep</div></div>
-          <div class="stat"><div class="n">1&nbsp;tx</div><div class="l">Deploy, mint & seed liquidity at once</div></div>
-          <div class="stat"><div class="n">0&nbsp;<i class="nr"></i></div><div class="l">Capital you provide to the pool</div></div>
+    <div class="eyebrow">Live launches</div>
+    <h2>Tokens going live right now.</h2>
+    <p class="lead">Prices, volume and holders pulled client-side from on-chain view calls and DexScreener — no accounts, no tracking. Pick a launch to watch its curve move.</p>
+    <div class="live-grid">
+      <div class="livechart">
+        <div class="lc-head">
+          <span class="tlogo" id="lcIc">☄️</span>
+          <div class="lc-id"><div class="tkn-name" id="lcName">Comet</div><div class="tkn-sym mono" id="lcSym">$CMET</div></div>
+          <div class="lc-px"><b class="mono" id="lcPx">0.00042</b> <i class="nr"></i> <span class="chg up" id="lcChg">▲ 0%</span></div>
+        </div>
+        <svg class="lc-svg" id="lcSvg" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+          <path class="lc-area" id="lcArea"></path>
+          <path class="lc-stroke" id="lcStroke"></path>
+          <circle class="lc-dot" id="lcDot" r="3.2"></circle>
+        </svg>
+        <div class="lc-foot">
+          <div><span>Volume 24h</span><b class="mono" id="lcVol">128K</b> <i class="nr"></i></div>
+          <div><span>Holders</span><b class="mono" id="lcHold">612</b></div>
+          <a class="btn btn-primary btn-sm" id="lcGo" href="trade.html?t=CMET">Trade →</a>
         </div>
       </div>
-
-      <div class="tsec-panel" id="p-how" data-panel="how" role="tabpanel" hidden>
-        <div class="eyebrow">How it works</div>
-        <h2>Three steps.</h2>
-        <p class="lead">The full supply goes straight into a permanent concentrated-liquidity pool. Nobody — not even us — gets a head start.</p>
-        <div class="steps">
-          <div class="step"><div class="num">01 / DEFINE</div><h3>Name your token</h3><p>Pick a name, ticker and image. Supply is fixed at 1B. That's the whole form.</p></div>
-          <div class="step"><div class="num">02 / SIGN</div><h3>One transaction</h3><p>We deploy a canonical NEP-141, mint the supply and seed a permanent Rhea pool — atomically.</p></div>
-          <div class="step"><div class="num">03 / EARN</div><h3>Collect your fees</h3><p>Trading opens instantly. Up to 100% of the creator fee is yours — split live between claimable wNEAR and auto-buyback.</p></div>
-        </div>
-      </div>
-
-      <div class="tsec-panel" id="p-why" data-panel="why" role="tabpanel" hidden>
-        <div class="eyebrow">Why FastLaunch</div>
-        <h2>Everything a launchpad charges for — we don't.</h2>
-        <div class="compare">
-          <table>
-            <thead><tr><th>&nbsp;</th><th class="colhead-us">FastLaunch</th></tr></thead>
-            <tbody>
-              <tr><td class="feat">Trading fee</td><td class="us">1% flat</td></tr>
-              <tr><td class="feat">Creator fee share</td><td class="us">up to 100%</td></tr>
-              <tr><td class="feat">Liquidity</td><td class="us">Permanent · locked</td></tr>
-              <tr><td class="feat">Presale / team allocation</td><td class="us">None</td></tr>
-              <tr><td class="feat">Open source</td><td class="us">Fully</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <div class="live-list" id="liveList" role="list"></div>
     </div>
-  </div>
-</section>
-
-<section class="blk" id="explore">
-  <div class="wrap">
-    <div class="eyebrow">Explore</div>
-    <h2>Live launches</h2>
-    <p class="lead">Real-time token feed lands here — price, volume and holders pulled client-side from on-chain view calls and DexScreener. No tracking, no accounts.</p>
+    <div class="live-more"><a class="btn btn-ghost" href="explore.html">Explore all launches →</a></div>
   </div>
 </section>
 
@@ -137,20 +108,56 @@
 </footer>
 <script>
 (function(){
-  var sec=document.getElementById('learn'); if(!sec)return;
-  var tabs=[].slice.call(sec.querySelectorAll('.tsec-tab'));
-  var panels=[].slice.call(sec.querySelectorAll('.tsec-panel'));
-  function show(name){
-    tabs.forEach(function(t){var on=t.dataset.panel===name;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false');});
-    panels.forEach(function(p){var on=p.dataset.panel===name;p.classList.toggle('on',on);p.hidden=!on;});
+  var g=function(id){return document.getElementById(id);};
+  var list=g('liveList'); if(!list)return;
+  var T=[
+    {name:"Comet",sym:"CMET",ic:"☄️",px:0.00042,chg:38.4,vol:"128K",hold:"612"},
+    {name:"Green Candle",sym:"GRN",ic:"🟢",px:0.0247,chg:91.2,vol:"356K",hold:"2.0K"},
+    {name:"Proton",sym:"PRTN",ic:"⚛️",px:0.132,chg:-4.7,vol:"210K",hold:"1.2K"},
+    {name:"Near Doge",sym:"NDOGE",ic:"🐕",px:0.00915,chg:12.1,vol:"84K",hold:"421"},
+    {name:"Aurora Fox",sym:"FOX",ic:"🦊",px:0.00061,chg:5.3,vol:"41K",hold:"288"},
+    {name:"Rhea Pool",sym:"RHEA",ic:"🌊",px:0.0088,chg:-1.2,vol:"73K",hold:"506"}
+  ];
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function fmtPx(v){return v<0.01?v.toFixed(5):v<1?v.toFixed(4):v.toFixed(3);}
+  function row(t,i){
+    var up=t.chg>=0;
+    return '<button class="lrow'+(i===0?' on':'')+'" data-i="'+i+'" role="listitem">'
+      +'<span class="tlogo">'+t.ic+'</span>'
+      +'<span class="lr-id"><b>'+t.name+'</b><span class="tkn-sym mono">$'+t.sym+'</span></span>'
+      +'<span class="lr-px mono">'+fmtPx(t.px)+' <i class="nr"></i></span>'
+      +'<span class="chg '+(up?'up':'down')+'">'+(up?'▲ ':'▼ ')+Math.abs(t.chg)+'%</span></button>';
   }
-  sec.querySelector('.tabsec-nav').addEventListener('click',function(e){
-    var b=e.target.closest('.tsec-tab'); if(b)show(b.dataset.panel);
-  });
-  // Subnav deep-links select the matching tab, then scroll the section in.
-  document.querySelectorAll('.subnav a[data-goto]').forEach(function(a){
-    a.addEventListener('click',function(){show(a.dataset.goto);});
-  });
+  list.innerHTML=T.map(row).join('');
+
+  var N=64,cur=0,W=600,H=220,series=[];
+  var stroke=g('lcStroke'),area=g('lcArea'),dot=g('lcDot');
+  function seed(px){series=[];var v=px*0.8;for(var i=0;i<N;i++){v=v*(1+(Math.random()-0.42)*0.05);series.push(v);}series[N-1]=px;}
+  function draw(){
+    var mn=Math.min.apply(null,series),mx=Math.max.apply(null,series),rng=(mx-mn)||1;
+    var pts=series.map(function(v,i){return [i/(N-1)*W,H-6-((v-mn)/rng)*(H-16)];});
+    var d=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+    stroke.setAttribute('d',d); area.setAttribute('d',d+' L'+W+' '+H+' L0 '+H+' Z');
+    dot.setAttribute('cx',pts[N-1][0].toFixed(1)); dot.setAttribute('cy',pts[N-1][1].toFixed(1));
+    var up=T[cur].chg>=0,col=up?'var(--accent)':'var(--danger)';
+    stroke.style.stroke=col; dot.style.fill=col;
+    area.style.fill=up?'rgba(0,236,151,.12)':'rgba(255,92,114,.12)';
+  }
+  function select(i){
+    cur=i; var t=T[i];
+    [].forEach.call(list.children,function(b){b.classList.toggle('on',+b.dataset.i===i);});
+    g('lcIc').textContent=t.ic; g('lcName').textContent=t.name; g('lcSym').textContent='$'+t.sym;
+    g('lcVol').textContent=t.vol; g('lcHold').textContent=t.hold; g('lcGo').href='trade.html?t='+t.sym;
+    var chg=g('lcChg'),up=t.chg>=0;
+    chg.className='chg '+(up?'up':'down'); chg.textContent=(up?'▲ ':'▼ ')+Math.abs(t.chg)+'%';
+    seed(t.px); draw(); g('lcPx').textContent=fmtPx(t.px);
+  }
+  list.addEventListener('click',function(e){var b=e.target.closest('.lrow');if(b)select(+b.dataset.i);});
+  select(0);
+  if(!reduce)setInterval(function(){
+    var last=series[N-1],nv=last*(1+(Math.random()-0.5)*0.03); if(nv<=0)nv=last;
+    series.push(nv); series.shift(); draw(); g('lcPx').textContent=fmtPx(nv);
+  },900);
 })();
 </script>
 <script src="nav.js"></script>

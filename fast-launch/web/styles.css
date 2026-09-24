@@ -590,3 +590,31 @@ h1 .grad{text-shadow:0 0 28px rgba(0,236,151,.18)}
 }
 @keyframes bt-in{from{opacity:0;transform:translateX(-16px);max-width:0;padding-left:0;padding-right:0}
   to{opacity:1;transform:none;max-width:260px}}
+.live-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:34px}
+.livechart{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;flex-direction:column}
+.lc-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lc-id{margin-right:auto;line-height:1.25}
+.lc-px{display:flex;align-items:baseline;gap:8px;font-size:17px;font-weight:600}
+.lc-svg{width:100%;height:220px;display:block}
+.lc-stroke{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.lc-foot{display:flex;align-items:center;gap:22px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);font-size:14px}
+.lc-foot span{display:block;color:var(--faint);font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.lc-foot .btn{margin-left:auto}
+.live-list{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;color:var(--text);
+  font-family:inherit;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:9px 12px;transition:border-color .14s,box-shadow .14s}
+.lrow:hover{border-color:var(--border-2)}
+.lrow.on{border-color:var(--accent-dim);box-shadow:inset 0 0 0 1px var(--accent-dim)}
+.lrow .tlogo{width:34px;height:34px;font-size:15px;border-radius:9px}
+.lr-id{display:flex;flex-direction:column;margin-right:auto;line-height:1.25;gap:1px}
+.lr-id b{font-size:14px;font-weight:600}
+.lr-px{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.live-more{margin-top:22px}
+@media(max-width:860px){.live-grid{grid-template-columns:1fr}.lr-px{display:none}}
+
+/* wallet modal status / error line */
+.wmsg{display:none;margin:10px 2px 0;padding:8px 10px;border-radius:8px;font-size:12px;
+  font-family:var(--mono);line-height:1.4;background:rgba(255,255,255,.05);color:var(--muted)}
+.wmsg.on{display:block}
+.wmsg.bad{background:rgba(248,113,113,.12);color:#fca5a5}

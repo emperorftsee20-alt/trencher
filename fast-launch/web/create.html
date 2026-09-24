@@ -70,7 +70,7 @@
       <div class="grp">
         <label class="lbl">Launch tier</label>
         <div class="seg-tabs" id="tierTabs" role="tablist">
-          <button type="button" class="seg-tab on" data-tier="economy" role="tab" aria-selected="true">Economy</button>
+          <button type="button" class="seg-tab on" data-tier="economy" role="tab" aria-selected="true">Basic</button>
           <button type="button" class="seg-tab" data-tier="express" role="tab" aria-selected="false">Express <span class="seg-star">★</span></button>
         </div>
         <div class="note" id="tierNote">Baseline tier — a standard starting price and depth.</div>
@@ -112,7 +112,7 @@
             <input type="number" id="aH" min="0" max="100" step="5" value="10" /><span class="pct">%</span>
           </div>
           <div class="alloc-total" id="allocTotal">Total 100%</div>
-          <div class="alloc-lock">Set this now — it locks at launch and can never be changed.</div>
+          <div class="alloc-lock">Setup now &amp; locked forever.</div>
         </div>
       </div>
 
@@ -130,6 +130,7 @@
       <div class="cost">
         <div class="meta-row"><span>Network gas</span><b>~0.0185 <i class="nr"></i> · burned</b></div>
         <div class="meta-row"><span>Token storage</span><b>~0.1425 <i class="nr"></i> · locked, recoverable</b></div>
+        <div class="meta-row" id="premRow" style="display:none"><span>Express premium</span><b>~0.339 <i class="nr"></i></b></div>
         <div class="meta-row"><span>Total to launch</span><b id="total">~0.161 <i class="nr"></i></b></div>
         <div class="meta-row"><span>Liquidity</span><b>Permanent · locked forever</b></div>
       </div>
@@ -147,7 +148,7 @@
           <div class="pv-name" id="pvName">Your token</div>
           <div class="pv-sym mono" id="pvSym">$TICKER · <span id="pvAcct">ticker</span>.fastlaunch.near</div>
         </div>
-        <span class="pv-tier" id="pvTier">Economy</span>
+        <span class="pv-tier" id="pvTier">Basic</span>
       </div>
       <div class="pv-desc" id="pvDesc">One line on what this token is.</div>
       <div class="pv-split">
@@ -162,7 +163,7 @@
       <div class="pv-social" id="pvSocial"></div>
       <div class="pv-meta">
         <div class="row"><span>Total supply</span><b class="mono">1,000,000,000</b></div>
-        <div class="row"><span>Launch cost</span><b class="mono">~0.161 <i class="nr"></i></b></div>
+        <div class="row"><span>Launch cost</span><b class="mono" id="pvCost">~0.161 <i class="nr"></i></b></div>
         <div class="row"><span>Liquidity</span><b class="accent">Permanent · locked</b></div>
       </div>
     </aside>
@@ -183,7 +184,7 @@
     <span>© 2026 · FastLaunch</span>
   </div>
 </footer>
-<script src="wallet.js"></script>
+<script type="module" src="wallet.js"></script>
 <script>
 (function(){
   var aC=document.getElementById('aC'),aB=document.getElementById('aB'),aH=document.getElementById('aH');
@@ -228,16 +229,25 @@
   var tier='economy';
   (function(){
     var tabs=document.getElementById('tierTabs'),note=document.getElementById('tierNote');
+    var totalEl=document.getElementById('total'),pvCostEl=document.getElementById('pvCost'),premRow=document.getElementById('premRow');
+    var COST={economy:'~0.161',express:'0.5'};
     var COPY={
       economy:'Baseline tier — a standard starting price and depth.',
       express:'Premium start — deeper initial depth, plus a featured spot in the Express showcase for 10 minutes after launch.'
     };
+    function setCost(t){
+      var html=(COST[t]||COST.economy)+' <i class="nr"></i>';
+      if(totalEl)totalEl.innerHTML=html;
+      if(pvCostEl)pvCostEl.innerHTML=html;
+      if(premRow)premRow.style.display=(t==='express')?'':'none';
+    }
     if(tabs)tabs.addEventListener('click',function(e){
       var b=e.target.closest('.seg-tab'); if(!b)return;
       [].forEach.call(tabs.querySelectorAll('.seg-tab'),function(x){x.classList.remove('on');x.setAttribute('aria-selected','false');});
       b.classList.add('on'); b.setAttribute('aria-selected','true');
-      tier=b.dataset.tier; if(note)note.textContent=COPY[tier]||'';
+      tier=b.dataset.tier; if(note)note.textContent=COPY[tier]||''; setCost(tier);
     });
+    setCost(tier);
   })();
 
   var PV_ICON={
@@ -261,7 +271,7 @@
       pvSym.textContent='$'+sym+' · '+(slug(sym)||'ticker')+'.fastlaunch.near';
       pvDesc.textContent=(descEl&&descEl.value||'').trim()||'One line on what this token is.';
       var on=document.querySelector('#tierTabs .seg-tab.on');
-      pvTier.textContent=(on&&on.dataset.tier==='express')?'Express':'Economy';
+      pvTier.textContent=(on&&on.dataset.tier==='express')?'Express':'Basic';
       var c=num(aC),b=num(aB),h=num(aH),t=(c+b+h)||1;
       pvC.style.width=(c/t*100)+'%';pvB.style.width=(b/t*100)+'%';pvH.style.width=(h/t*100)+'%';
       pvLc.textContent=c+'%';pvLb.textContent=b+'%';pvLh.textContent=h+'%';
