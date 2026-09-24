@@ -28,7 +28,7 @@
   <div class="wrap">
     <div class="page-head">
       <span class="tag">Fair launch · 1 transaction</span>
-      <h1>Launch your token<span class="cur"></span></h1>
+      <h1>Launch your token<span class="blink-cur"></span></h1>
       <p>Fill the form, sign once. We deploy the token, mint the supply and seed a permanent pool — atomically.</p>
     </div>
 
@@ -51,7 +51,7 @@
       <div class="grp">
         <label class="lbl">Token account</label>
         <div class="acct-prev" id="acctPrev">
-          <span class="mono"><b id="acctName">yourtoken</b>.fastlaunch.near</span>
+          <span class="mono"><b id="acctName">ticker</b>.fastlaunch.near</span>
           <span class="tag-mini">on-chain id</span>
         </div>
         <div class="note" style="margin-top:6px">Every launch is a sub-account of <code>fastlaunch.near</code>. The shared suffix is a built-in badge of authenticity — only the protocol can create it, so no copycat can mint the same id.</div>
@@ -128,9 +128,9 @@
       </div>
 
       <div class="cost">
-        <div class="meta-row"><span>Network gas</span><b>~0.0185 Ⓝ · burned</b></div>
-        <div class="meta-row"><span>Token storage</span><b>~0.1425 Ⓝ · locked, recoverable</b></div>
-        <div class="meta-row"><span>Total to launch</span><b id="total">~0.161 Ⓝ</b></div>
+        <div class="meta-row"><span>Network gas</span><b>~0.0185 <i class="nr"></i> · burned</b></div>
+        <div class="meta-row"><span>Token storage</span><b>~0.1425 <i class="nr"></i> · locked, recoverable</b></div>
+        <div class="meta-row"><span>Total to launch</span><b id="total">~0.161 <i class="nr"></i></b></div>
         <div class="meta-row"><span>Liquidity</span><b>Permanent · locked forever</b></div>
       </div>
       <div class="note">The full supply goes straight into the pool. No presale, no team allocation — you pay only the chain cost, we front nothing and take no launch fee.</div>
@@ -145,7 +145,7 @@
         <div class="pv-logo" id="pvLogo">◈</div>
         <div class="pv-id">
           <div class="pv-name" id="pvName">Your token</div>
-          <div class="pv-sym mono" id="pvSym">$TICKER · <span id="pvAcct">yourtoken</span>.fastlaunch.near</div>
+          <div class="pv-sym mono" id="pvSym">$TICKER · <span id="pvAcct">ticker</span>.fastlaunch.near</div>
         </div>
         <span class="pv-tier" id="pvTier">Economy</span>
       </div>
@@ -162,7 +162,7 @@
       <div class="pv-social" id="pvSocial"></div>
       <div class="pv-meta">
         <div class="row"><span>Total supply</span><b class="mono">1,000,000,000</b></div>
-        <div class="row"><span>Launch cost</span><b class="mono">~0.161 Ⓝ</b></div>
+        <div class="row"><span>Launch cost</span><b class="mono">~0.161 <i class="nr"></i></b></div>
         <div class="row"><span>Liquidity</span><b class="accent">Permanent · locked</b></div>
       </div>
     </aside>
@@ -199,13 +199,13 @@
   [aC,aB,aH].forEach(function(el){if(el)el.addEventListener('input',syncAlloc);});
   syncAlloc();
 
-  var nameEl=document.getElementById('name'),acctName=document.getElementById('acctName');
+  var nameEl=document.getElementById('name'),symAcctEl=document.getElementById('sym'),acctName=document.getElementById('acctName');
   function slug(s){
     return (s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-')
       .replace(/^-+|-+$/g,'').slice(0,32);
   }
-  function syncAcct(){ if(acctName)acctName.textContent = slug(nameEl&&nameEl.value) || 'yourtoken'; }
-  if(nameEl)nameEl.addEventListener('input',syncAcct);
+  function syncAcct(){ if(acctName)acctName.textContent = slug(symAcctEl&&symAcctEl.value) || 'ticker'; }
+  if(symAcctEl)symAcctEl.addEventListener('input',syncAcct);
   syncAcct();
 
   var logo=document.getElementById('logo'),dl=document.getElementById('dropLbl'),logoUrl=null;
@@ -258,7 +258,7 @@
       var nm=(nameEl&&nameEl.value||'').trim();
       pvName.textContent=nm||'Your token';
       var sym=(symEl&&symEl.value||'').trim().toUpperCase()||'TICKER';
-      pvSym.textContent='$'+sym+' · '+(slug(nm)||'yourtoken')+'.fastlaunch.near';
+      pvSym.textContent='$'+sym+' · '+(slug(sym)||'ticker')+'.fastlaunch.near';
       pvDesc.textContent=(descEl&&descEl.value||'').trim()||'One line on what this token is.';
       var on=document.querySelector('#tierTabs .seg-tab.on');
       pvTier.textContent=(on&&on.dataset.tier==='express')?'Express':'Economy';

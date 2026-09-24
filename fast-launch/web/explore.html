@@ -32,11 +32,16 @@
 
     <div class="koth" id="koth"></div>
 
+    <div class="buyticker" id="buyticker" aria-label="Live buys" aria-live="off">
+      <span class="bt-tag"><span class="flame flame-sm" aria-hidden="true"></span>Live buys</span>
+      <div class="bt-view"><div class="bt-track" id="btTrack"></div></div>
+    </div>
+
     <div class="toolbar">
       <div class="search"><input class="inp" id="q" placeholder="Search name or ticker…" /></div>
       <div class="tabs" id="tabs">
         <button class="tab on" data-sort="new">New</button>
-        <button class="tab" data-sort="watch">🔥 Most watched</button>
+        <button class="tab" data-sort="watch"><span class="flame flame-sm" aria-hidden="true"></span>Most watched</button>
         <button class="tab" data-sort="buy">Most bought</button>
         <button class="tab" data-sort="gain">Gainers</button>
         <button class="tab" data-sort="lose">Losers</button>
@@ -61,12 +66,12 @@
 <script>
 (function(){
   var TOKENS=[
-    {name:"Comet",sym:"CMET",ic:"☄️",price:"0.00042",chg:+38.4,vol:"128K",holders:"612",age:"2h",watchers:1840,buys:512,socials:{x:"https://x.com/cometdemo",tg:"https://t.me/cometdemo",dc:"https://discord.gg/cometdemo",web:"https://cometdemo.xyz"}},
-    {name:"Near Doge",sym:"NDOGE",ic:"🐕",price:"0.00915",chg:+12.1,vol:"84K",holders:"421",age:"6h",watchers:920,buys:288,socials:{x:"https://x.com/neardoge",tg:"https://t.me/neardoge"}},
-    {name:"Proton",sym:"PRTN",ic:"⚛️",price:"0.1320",chg:-4.7,vol:"210K",holders:"1.2K",age:"1d",watchers:1320,buys:604,socials:{web:"https://proton.build"}},
-    {name:"Aurora Fox",sym:"FOX",ic:"🦊",price:"0.00061",chg:+5.3,vol:"41K",holders:"288",age:"9h",watchers:410,buys:176,socials:{x:"https://x.com/aurorafox",dc:"https://discord.gg/aurorafox"}},
+    {name:"Comet",sym:"CMET",ic:"☄️",price:"0.00042",chg:+38.4,vol:"128K",holders:"612",age:"2h",watchers:1840,buys:512},
+    {name:"Near Doge",sym:"NDOGE",ic:"🐕",price:"0.00915",chg:+12.1,vol:"84K",holders:"421",age:"6h",watchers:920,buys:288},
+    {name:"Proton",sym:"PRTN",ic:"⚛️",price:"0.1320",chg:-4.7,vol:"210K",holders:"1.2K",age:"1d",watchers:1320,buys:604},
+    {name:"Aurora Fox",sym:"FOX",ic:"🦊",price:"0.00061",chg:+5.3,vol:"41K",holders:"288",age:"9h",watchers:410,buys:176},
     {name:"Green Candle",sym:"GRN",ic:"🟢",price:"0.0247",chg:+91.2,vol:"356K",holders:"2.0K",age:"3h",watchers:2600,buys:890},
-    {name:"Rhea Pool",sym:"RHEA",ic:"🌊",price:"0.0088",chg:-1.2,vol:"73K",holders:"506",age:"2d",watchers:560,buys:132,socials:{tg:"https://t.me/rheapool",web:"https://rhea.finance"}}
+    {name:"Rhea Pool",sym:"RHEA",ic:"🌊",price:"0.0088",chg:-1.2,vol:"73K",holders:"506",age:"2d",watchers:560,buys:132}
   ];
   function num(s){
     if(typeof s==='number')return s;
@@ -96,9 +101,9 @@
     return '<div class="tkn" data-href="trade.html?t='+t.sym+'" role="link" tabindex="0">'
       +'<div class="tkn-head"><div class="tlogo">'+t.ic+'</div>'
       +'<div><div class="tkn-name">'+t.name+'</div><div class="tkn-sym">$'+t.sym+' · '+t.age+'</div></div></div>'
-      +'<div class="tkn-price"><span class="p">'+t.price+' <span style="color:var(--faint);font-size:12px">Ⓝ</span></span>'
+      +'<div class="tkn-price"><span class="p">'+t.price+' <i class="nr" style="color:var(--faint)"></i></span>'
       +'<span class="chg '+(up?'up':'down')+'">'+(up?'▲ ':'▼ ')+Math.abs(t.chg)+'%</span></div>'
-      +'<div class="tkn-stats"><div><span>Volume 24h</span>'+t.vol+' Ⓝ</div>'
+      +'<div class="tkn-stats"><div><span>Volume 24h</span>'+t.vol+' <i class="nr"></i></div>'
       +'<div style="text-align:right"><span>Holders</span>'+t.holders+'</div></div>'
       +socialRow(t.socials)+'</div>';
   }
@@ -115,12 +120,13 @@
       +'<div class="koth-name">'+t.name+'</div>'
       +'<div class="koth-sym">$'+t.sym+' · '+t.age+'</div></div>'
       +'<div class="koth-stats">'
-      +'<div class="koth-stat"><div class="k">Price</div><div class="v">'+t.price+' Ⓝ</div></div>'
+      +'<div class="koth-stat"><div class="k">Price</div><div class="v">'+t.price+' <i class="nr"></i></div></div>'
       +'<div class="koth-stat"><div class="k">24h</div><div class="v '+(up?'up':'down')+'" style="color:'+(up?'var(--accent)':'var(--danger)')+'">'+(up?'▲ ':'▼ ')+Math.abs(t.chg)+'%</div></div>'
-      +'<div class="koth-stat"><div class="k">Volume</div><div class="v">'+t.vol+' Ⓝ</div></div>'
+      +'<div class="koth-stat"><div class="k">Volume</div><div class="v">'+t.vol+' <i class="nr"></i></div></div>'
       +'<div class="koth-stat"><div class="k">Watchers</div><div class="v">'+num(t.watchers).toLocaleString()+'</div></div>'
       +'<a class="btn btn-primary" href="trade.html?t='+t.sym+'">Trade →</a>'
-      +'</div></div>';
+      +'</div>'
+      +'<div class="koth-fire" aria-hidden="true">'+Array(9).join('<span class="flame"></span>')+'</div>';
   }
   function render(){
     var list=TOKENS.slice(),term=(q.value||'').toLowerCase();
@@ -147,6 +153,31 @@
   });
   renderKoth();
   render();
+
+  // Live buy ticker — a new buy slides in from the left every few seconds.
+  // Simulated for the demo; wires to on-chain swap events when the router ships.
+  (function(){
+    var track=document.getElementById('btTrack'); if(!track)return;
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function rand(a,b){return a+Math.random()*(b-a);}
+    function short(){var h='0123456789abcdef',s='';for(var i=0;i<4;i++)s+=h[Math.floor(Math.random()*16)];return '0x'+s+'…';}
+    function make(){
+      var t=TOKENS[Math.floor(Math.random()*TOKENS.length)];
+      var amt=rand(4,900);
+      var el=document.createElement('div'); el.className='bt-item';
+      el.innerHTML='<span class="bt-ic">'+t.ic+'</span>'
+        +'<b>$'+t.sym+'</b>'
+        +'<span class="bt-amt">+'+amt.toLocaleString(undefined,{maximumFractionDigits:amt<50?2:0})+' <i class="nr"></i></span>'
+        +'<span class="bt-who">'+short()+'</span>';
+      return el;
+    }
+    function push(){
+      track.insertBefore(make(),track.firstChild);
+      while(track.children.length>14)track.removeChild(track.lastChild);
+    }
+    for(var i=0;i<8;i++)push();
+    if(!reduce)setInterval(push, rand(2200,3800));
+  })();
 })();
 </script>
 <script src="nav.js"></script>

@@ -37,30 +37,35 @@
     <div id="dash" style="display:none">
       <div class="eyebrow">Creator dashboard</div>
       <h2>Your launches</h2>
-      <p class="lead">You keep up to 90% of every trading fee. Split it across claimable wNEAR, auto-buyback &amp; burn, and holder rewards — protocol keeps a flat 10%.</p>
+      <p class="lead">You keep up to 100% of the creator fee. Split it across claimable wNEAR, auto-buyback &amp; burn, and holder rewards — all from the flat 1% trading fee.</p>
 
       <div class="dash-grid">
         <div class="dcard claim">
           <div class="k">Claimable now</div>
-          <div class="big-n accent">42.7<span class="u">Ⓝ</span></div>
+          <div class="big-n accent">42.7<span class="u"><i class="nr"></i></span></div>
           <div class="sub-n">≈ $203 across 3 tokens</div>
           <button class="btn btn-primary" id="claimAll" style="width:100%;margin-top:16px">Claim all fees</button>
         </div>
         <div class="dcard">
-          <div class="k">Total fees earned</div>
-          <div class="big-n">318.4<span class="u">Ⓝ</span></div>
-          <div class="sub-n">since first launch</div>
+          <div class="k">Creator earnings</div>
+          <div class="big-n">318.4<span class="u"><i class="nr"></i></span></div>
+          <div class="sub-n">streamed since launch</div>
         </div>
         <div class="dcard">
-          <div class="k">Bought back &amp; burned</div>
+          <div class="k">Auto-buyback &amp; burned</div>
           <div class="big-n">1.24M<span class="u">tokens</span></div>
-          <div class="sub-n">via auto-buyback</div>
+          <div class="sub-n">removed from supply</div>
+        </div>
+        <div class="dcard">
+          <div class="k">Holder rewards paid</div>
+          <div class="big-n">57.9<span class="u"><i class="nr"></i></span></div>
+          <div class="sub-n">pro-rata to holders</div>
         </div>
       </div>
 
       <div class="holdings" id="holdings">
         <div class="hrow head">
-          <div>Token</div><div>Price</div><div class="hide-sm">Fees earned</div><div>Claimable</div><div>Fee split</div>
+          <div>Token</div><div>Price</div><div>24h</div><div class="hide-sm">Chart</div><div class="hide-sm">Volume 24h</div><div>Claimable</div><div></div>
         </div>
       </div>
       <div class="note">Sample data shown for layout. Real balances load from the router's view methods once it ships.</div>

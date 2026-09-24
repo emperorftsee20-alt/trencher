@@ -28,7 +28,7 @@
   <div class="wrap">
     <div class="eyebrow">Trade</div>
     <h2 id="pairTitle">Swap $CMET</h2>
-    <p class="lead">Every swap routes through the token's permanent Rhea pool. A flat 1% trading fee funds the creator, holder rewards and the buyback — 10% goes to the protocol treasury.</p>
+    <p class="lead">Every swap prices against the token's bonding curve — permanent, single-sided liquidity, no order book. A flat 1% trading fee funds the creator, holder rewards and the buyback.</p>
 
     <div class="trade-grid">
       <div class="panel">
@@ -39,16 +39,16 @@
             <div class="tkn-sym" id="tSym">$CMET · wNEAR pair</div>
           </div>
           <div style="margin-left:auto;text-align:right">
-            <div class="tkn-name mono">0.00042 Ⓝ</div>
+            <div class="tkn-name mono">0.00042 <i class="nr"></i></div>
             <div class="chg up" style="display:inline-block;margin-top:4px">▲ 38.4%</div>
           </div>
         </div>
         <div class="chart-body">price chart — GeckoTerminal embed wires here</div>
         <div class="tkn-meta">
-          <div><div class="k">Liquidity</div><div class="val">54.2K Ⓝ</div></div>
-          <div><div class="k">Volume 24h</div><div class="val">128K Ⓝ</div></div>
+          <div><div class="k">Liquidity</div><div class="val">54.2K <i class="nr"></i></div></div>
+          <div><div class="k">Volume 24h</div><div class="val">128K <i class="nr"></i></div></div>
           <div><div class="k">Holders</div><div class="val">612</div></div>
-          <div><div class="k">Market cap</div><div class="val">420K Ⓝ</div></div>
+          <div><div class="k">Market cap</div><div class="val">420K <i class="nr"></i></div></div>
         </div>
         <div class="tkn-meta">
           <div><div class="k">Total supply</div><div class="val" id="tSupply">—</div></div>
@@ -96,7 +96,7 @@
           <div class="top"><span id="fromLbl">You pay</span><span>balance: —</span></div>
           <div class="swap-row">
             <input class="swap-amt" id="fromAmt" placeholder="0.0" inputmode="decimal" />
-            <span class="asset" id="fromAsset"><span class="d">Ⓝ</span> wNEAR</span>
+            <span class="asset" id="fromAsset"><span class="d"><i class="nr"></i></span> wNEAR</span>
           </div>
         </div>
         <div class="swap-mid"><button class="arr" id="flip" title="Flip direction">↓</button></div>
@@ -124,10 +124,10 @@
           <div class="slip-warn" id="slipWarn"></div>
         </div>
         <div class="sd">
-          <div class="row"><span>Rate</span><b>1 Ⓝ ≈ 2,380 CMET</b></div>
+          <div class="row"><span>Rate</span><b>1 <i class="nr"></i> ≈ 2,380 CMET</b></div>
           <div class="row"><span>Trading fee (1%)</span><b id="feeVal">—</b></div>
           <div class="row"><span>Min. received</span><b id="minVal">—</b></div>
-          <div class="row"><span>Route</span><b>Rhea DCL · direct</b></div>
+          <div class="row"><span>Route</span><b>Bonding curve · direct</b></div>
         </div>
         <button class="btn btn-primary" id="swapBtn" style="width:100%">Connect wallet to swap</button>
         <div class="note" id="swapMsg" style="display:none"></div>
@@ -149,19 +149,27 @@
 <script src="wallet.js"></script>
 <script>
 (function(){
-  var RATE=2380, FEE=0.01, SLIP=1;
+  // Virtual-reserve constant-product curve (bonding curve, single-sided).
+  // Marginal price RT/RN matches the ~2,380 CMET/Ⓝ spot rate; output is
+  // bounded by the reserve, so it can never exceed the token reserve (~129M)
+  // let alone the 1B supply.
+  var RN=54200, RT=128996000, FEE=0.01, SLIP=1;
+  var NR='<i class="nr"></i>';
   var from=document.getElementById('fromAmt'),to=document.getElementById('toAmt');
   var fee=document.getElementById('feeVal'),min=document.getElementById('minVal');
   var side='buy',sideTag=document.getElementById('sideTag'),fromLbl=document.getElementById('fromLbl');
   var fromAsset=document.getElementById('fromAsset'),toAsset=document.getElementById('toAsset');
-  var NEAR='<span class="d">Ⓝ</span> wNEAR', TOK='<span class="d">☄️</span> CMET';
+  var NEAR='<span class="d">'+NR+'</span> wNEAR', TOK='<span class="d">☄️</span> CMET';
 
+  function fmtN(n,d){return n.toLocaleString(undefined,{maximumFractionDigits:d});}
   function calc(){
-    var v=parseFloat(from.value)||0;
-    var out=side==='buy'?v*RATE*(1-FEE):v/RATE*(1-FEE);
-    to.value=v?out.toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5}):'';
-    fee.textContent=v?(v*FEE).toLocaleString(undefined,{maximumFractionDigits:5})+(side==='buy'?' Ⓝ':' CMET'):'—';
-    min.textContent=v?(out*(1-SLIP/100)).toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5})+(side==='buy'?' CMET':' Ⓝ'):'—';
+    var v=parseFloat(from.value)||0, gross, out;
+    if(side==='buy'){ gross=RT*v/(RN+v); out=gross*(1-FEE); }   // wNEAR in → CMET out
+    else            { gross=RN*v/(RT+v); out=gross*(1-FEE); }   // CMET in → wNEAR out
+    var dOut=side==='buy'?0:5;
+    to.value=v?fmtN(out,dOut):'';
+    fee.innerHTML=v?(fmtN(v*FEE,5)+(side==='buy'?' '+NR:' CMET')):'—';
+    min.innerHTML=v?(fmtN(out*(1-SLIP/100),dOut)+(side==='buy'?' CMET':' '+NR)):'—';
   }
   from.addEventListener('input',calc);
 
@@ -212,19 +220,23 @@
   btn.addEventListener('click',function(){
     if(!(window.FLWallet&&FLWallet.get())){FLWallet.open();return;}
     msg.style.display='flex';
-    msg.textContent='UI only — signing not wired yet. Next: near wallet-selector → router.swap(side='+side+', amount='+(from.value||0)+', min_out).';
+    msg.textContent='UI only — signing not wired yet. Next: near wallet-selector → '+(side==='buy'?'ft_transfer_call(router, quote_buy(amount, min_out))':'ft_transfer_call(token, quote_sell(amount, min_out))')+'.';
   });
 
   var t=new URLSearchParams(location.search).get('t');
   if(t){t=t.toUpperCase();document.getElementById('pairTitle').textContent='Swap $'+t;document.getElementById('tSym').textContent='$'+t+' · wNEAR pair';}
 
-  var SOCIALS={x:'https://x.com/cometdemo',tg:'https://t.me/cometdemo',dc:'https://discord.gg/cometdemo',web:'https://cometdemo.xyz'};
+  // No official links for demo tokens — leave empty; the whole row hides
+  // rather than fabricate a handle. Wire from on-chain token metadata later.
+  var SOCIALS={x:'',tg:'',dc:'',web:''};
   (function(){
     var map={soX:SOCIALS.x,soTg:SOCIALS.tg,soDc:SOCIALS.dc,soWeb:SOCIALS.web};
+    var any=false;
     Object.keys(map).forEach(function(id){
       var el=document.getElementById(id); if(!el)return;
-      if(map[id]){el.href=map[id];}else{el.style.display='none';}
+      if(map[id]){el.href=map[id];any=true;}else{el.style.display='none';}
     });
+    var row=document.getElementById('socialRow'); if(row&&!any)row.style.display='none';
   })();
 
   var SUPPLY0=1000000000, BURNED=12400000, FEES_N=342;
@@ -238,7 +250,8 @@
     var net=SUPPLY0-BURNED;
     var set=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v;};
     set('tSupply',compact(SUPPLY0));
-    set('tFees',FEES_N.toLocaleString()+' Ⓝ');
+    var feesEl=document.getElementById('tFees');
+    if(feesEl)feesEl.innerHTML=FEES_N.toLocaleString()+' <i class="nr"></i>';
     set('tBurned',compact(BURNED));
     set('tNet',compact(net));
   })();

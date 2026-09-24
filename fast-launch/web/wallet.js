@@ -1,13 +1,22 @@
 (function(){
   var KEY='fl_demo_acct';
+  var SVG={
+    meteor:'<svg viewBox="0 0 24 24" fill="#DE4F4F"><path d="M0 .234l21.912 20.537s.412.575-.124 1.151c-.535.576-1.236.083-1.236.083L0 .234zm6.508 2.058l17.01 15.638s.413.576-.123 1.152c-.534.576-1.235.083-1.235.083L6.508 2.292zM1.936 6.696l17.01 15.638s.412.576-.123 1.152-1.235.082-1.235.082L1.936 6.696zm10.073-2.635l11.886 10.927s.287.401-.087.805-.863.058-.863.058L12.009 4.061zm-8.567 7.737l11.886 10.926s.285.4-.088.803c-.375.403-.863.059-.863.059L3.442 11.798zm14.187-5.185l5.426 4.955s.142.188-.044.377c-.185.188-.428.027-.428.027l-4.954-5.358v-.001zM6.178 17.231l5.425 4.956s.144.188-.042.377-.427.026-.427.026l-4.956-5.359z"/></svg>',
+    hot:'<svg viewBox="0 0 24 24" fill="#ff7a00"><path d="M13.5 1.5c.6 2.6-.4 4.2-1.8 5.7-1.6 1.7-3.7 3.5-3.7 6.6a6 6 0 1 0 12 0c0-1.6-.7-3.2-1.6-4.3.1 1.4-.7 2.3-1.7 2.5.8-2.6-.4-5.3-2-7.1-.5-.5-.9-1-1.2-1.4z"/></svg>',
+    mnw:'<svg viewBox="0 0 24 24" fill="#e9edf2"><path d="M21.443 0c-.89 0-1.714.46-2.18 1.218l-5.017 7.448a.533.533 0 0 0 .792.7l4.938-4.282a.2.2 0 0 1 .334.151v13.41a.2.2 0 0 1-.354.128L5.03.905A2.555 2.555 0 0 0 3.078 0h-.521A2.557 2.557 0 0 0 0 2.557v18.886a2.557 2.557 0 0 0 4.736 1.338l5.017-7.448a.533.533 0 0 0-.792-.7l-4.938 4.283a.2.2 0 0 1-.333-.152V5.352a.2.2 0 0 1 .354-.128l14.924 17.87c.486.574 1.2.905 1.952.906h.521A2.558 2.558 0 0 0 24 21.445V2.557A2.558 2.558 0 0 0 21.443 0Z"/></svg>',
+    nightly:'<svg viewBox="0 0 24 24" fill="#8a8df0"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',
+    google:'<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="#e9edf2"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>',
+    import:'<svg viewBox="0 0 24 24" fill="#8b93a1"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 17.4l-5.7-5.7 1.4-1.4L11 12.6V3zM5 19h14v2H5z"/></svg>'
+  };
   var METHODS={
-    meteor:{ic:'☄️',nm:'Meteor Wallet',dsc:'browser extension'},
-    hot:{ic:'🔥',nm:'HOT Wallet',dsc:'telegram · mobile'},
-    mnw:{ic:'🌐',nm:'MyNEAR Wallet',dsc:'web wallet'},
-    nightly:{ic:'🌙',nm:'Nightly',dsc:'extension · mobile'},
-    google:{ic:'G',nm:'Continue with Google',dsc:'auto-restores your NEAR account'},
-    x:{ic:'𝕏',nm:'Continue with X',dsc:'auto-restores your NEAR account'},
-    import:{ic:'⇩',nm:'Import wallet',dsc:'paste an existing key / seed'}
+    meteor:{ic:SVG.meteor,nm:'Meteor Wallet',dsc:'browser extension'},
+    hot:{ic:SVG.hot,nm:'HOT Wallet',dsc:'telegram · mobile'},
+    mnw:{ic:SVG.mnw,nm:'MyNEAR Wallet',dsc:'web wallet'},
+    nightly:{ic:SVG.nightly,nm:'Nightly',dsc:'extension · mobile'},
+    google:{ic:SVG.google,nm:'Continue with Google',dsc:'auto-restores your NEAR account'},
+    x:{ic:SVG.x,nm:'Continue with X',dsc:'auto-restores your NEAR account'},
+    import:{ic:SVG.import,nm:'Import wallet',dsc:'paste an existing key / seed'}
   };
   var modal;
   function build(){

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FastLaunch — Fair-launch tokens on NEAR</title>
-<meta name="description" content="Fair-launch tokens on NEAR. One transaction, permanent liquidity, up to 90% of trading fees to creators." />
+<meta name="description" content="Fair-launch tokens on NEAR. One transaction, permanent liquidity, up to 100% of the creator fee to creators." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -14,12 +14,6 @@
 <nav>
   <div class="wrap">
     <a class="brand" href="#top"><span class="logo">◈</span> FastLaunch</a>
-    <div class="navlinks">
-      <a href="#how">How it works</a>
-      <a href="#explore">Explore</a>
-      <a href="#compare">Why us</a>
-      <a href="docs.html">Docs</a>
-    </div>
     <a class="btn btn-primary" href="create.html">Launch a token</a>
   </div>
 </nav>
@@ -28,15 +22,15 @@
   <div class="wrap hero-grid">
     <div>
       <span class="tag">Live on NEAR mainnet</span>
-      <h1>Launch a token on NEAR in <span class="grad">one transaction.</span><span class="cur"></span></h1>
-      <p class="sub">Deploy a fair-launch token with permanent liquidity and keep up to <b class="accent">90%</b> of every trading fee. No presale, no team allocation, no code.</p>
+      <h1>Launch a token on NEAR in <span class="grad">one transaction.</span><span class="blink-cur"></span></h1>
+      <p class="sub">Deploy a fair-launch token with permanent liquidity and keep up to <b class="accent">100%</b> of the creator fee. No presale, no team allocation, no code.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="create.html">Launch your token →</a>
         <a class="btn btn-ghost" href="#explore">Explore launches</a>
       </div>
       <div class="trust">
-        <span><b>90%</b> of fees to you</span>
-        <span><b>~0.16 Ⓝ</b> to launch</span>
+        <span><b>up to 100%</b> to you</span>
+        <span><b>~0.16 <i class="nr"></i></b> to launch</span>
         <span><b>100%</b> supply in pool</span>
       </div>
     </div>
@@ -50,62 +44,75 @@
         <div class="field"><label>Supply</label><div class="box mono">1,000,000,000</div></div>
         <div class="field"><label>Pair</label><div class="box mono">wNEAR</div></div>
       </div>
-      <div class="field"><label>Fee split · 90 / 10</label><div class="box"><span class="mono accent">90%</span><span class="ph mono">yours · 10% protocol</span></div></div>
+      <div class="field"><label>Trading fee</label><div class="box"><span class="mono accent">1%</span><span class="ph mono">flat · per trade</span></div></div>
       <div class="slider-row">
-        <div class="lab"><span>YOUR 90% SHARE · SPLIT 3 WAYS</span><b class="accent">100%</b></div>
+        <div class="lab"><span>CREATOR FEE · SPLIT 3 WAYS</span><b class="accent">up to 100%</b></div>
         <div class="alloc-bar" style="margin:2px 0 12px"><span class="seg seg-c" style="width:70%"></span><span class="seg seg-b" style="width:20%"></span><span class="seg seg-h" style="width:10%"></span></div>
         <div class="slider-hint"><span class="mono accent">70%</span> creator fee · <span class="mono" style="color:var(--violet)">20%</span> buyback&amp;burn · <span class="mono" style="color:#f5b544">10%</span> holder rewards — set at launch, locked forever.</div>
       </div>
       <div style="margin:16px 0 6px">
         <div class="meta-row"><span>Liquidity</span><b>Permanent · locked</b></div>
-        <div class="meta-row"><span>Est. cost</span><b>0.161 Ⓝ</b></div>
+        <div class="meta-row"><span>Est. cost</span><b>0.161 <i class="nr"></i></b></div>
         <div class="meta-row"><span>Deploys in</span><b>1 signed tx</b></div>
       </div>
       <a class="btn btn-primary" style="width:100%;margin-top:8px" href="create.html">Sign &amp; launch</a>
     </div>
   </div>
 </header>
-<section class="blk" id="stats">
+<nav class="subnav" aria-label="Sections">
   <div class="wrap">
-    <div class="eyebrow">The numbers</div>
-    <h2>Built to be the fairest launchpad on NEAR.</h2>
-    <div class="stats">
-      <div class="stat"><div class="n accent">1%</div><div class="l">Flat trading fee — 90% flows to the creator</div></div>
-      <div class="stat"><div class="n">90%</div><div class="l">Max share of trading fees to the creator</div></div>
-      <div class="stat"><div class="n">1&nbsp;tx</div><div class="l">Deploy, mint & seed liquidity at once</div></div>
-      <div class="stat"><div class="n">0&nbsp;Ⓝ</div><div class="l">Capital you provide to the pool</div></div>
-    </div>
+    <a href="#learn" data-goto="how">How it works</a>
+    <a href="#explore">Explore</a>
+    <a href="#learn" data-goto="why">Why us</a>
+    <a href="docs.html">Docs</a>
   </div>
-</section>
-
-<section class="blk" id="how">
+</nav>
+<section class="blk" id="learn">
   <div class="wrap">
-    <div class="eyebrow">How it works</div>
-    <h2>Three steps. No presale, no allocation.</h2>
-    <p class="lead">The full supply goes straight into a permanent concentrated-liquidity pool. Nobody — not even us — gets a head start.</p>
-    <div class="steps">
-      <div class="step"><div class="num">01 / DEFINE</div><h3>Name your token</h3><p>Pick a name, ticker and image. Supply is fixed at 1B. That's the whole form.</p></div>
-      <div class="step"><div class="num">02 / SIGN</div><h3>One transaction</h3><p>We deploy a canonical NEP-141, mint the supply and seed a permanent Rhea pool — atomically.</p></div>
-      <div class="step"><div class="num">03 / EARN</div><h3>Collect your fees</h3><p>Trading opens instantly. Up to 90% of the 1% fee is yours — split live between claimable wNEAR and auto-buyback.</p></div>
-    </div>
-  </div>
-</section>
+    <div class="tabsec">
+      <div class="tabsec-nav" role="tablist" aria-label="Learn more">
+        <button class="tsec-tab on" data-panel="numbers" role="tab" aria-selected="true">The numbers</button>
+        <button class="tsec-tab" data-panel="how" role="tab" aria-selected="false">How it works</button>
+        <button class="tsec-tab" data-panel="why" role="tab" aria-selected="false">Why us</button>
+      </div>
+      <div class="tsec-panel on" id="p-numbers" data-panel="numbers" role="tabpanel">
+        <div class="eyebrow">The numbers</div>
+        <h2>Built to be the fairest launchpad on NEAR.</h2>
+        <div class="stats">
+          <div class="stat"><div class="n accent">1%</div><div class="l">Flat trading fee — the only fee</div></div>
+          <div class="stat"><div class="n">100%</div><div class="l">Max creator-fee share you can keep</div></div>
+          <div class="stat"><div class="n">1&nbsp;tx</div><div class="l">Deploy, mint & seed liquidity at once</div></div>
+          <div class="stat"><div class="n">0&nbsp;<i class="nr"></i></div><div class="l">Capital you provide to the pool</div></div>
+        </div>
+      </div>
 
-<section class="blk" id="compare">
-  <div class="wrap">
-    <div class="eyebrow">Why FastLaunch</div>
-    <h2>Everything a launchpad charges for — we don't.</h2>
-    <div class="compare">
-      <table>
-        <thead><tr><th>&nbsp;</th><th class="colhead-us">FastLaunch</th></tr></thead>
-        <tbody>
-          <tr><td class="feat">Trading fee</td><td class="us">1.0% · 90% to you</td></tr>
-          <tr><td class="feat">Creator fee share</td><td class="us">up to 90%</td></tr>
-          <tr><td class="feat">Liquidity</td><td class="us">Permanent · locked</td></tr>
-          <tr><td class="feat">Presale / team allocation</td><td class="us">None</td></tr>
-          <tr><td class="feat">Open source</td><td class="us">Fully</td></tr>
-        </tbody>
-      </table>
+      <div class="tsec-panel" id="p-how" data-panel="how" role="tabpanel" hidden>
+        <div class="eyebrow">How it works</div>
+        <h2>Three steps.</h2>
+        <p class="lead">The full supply goes straight into a permanent concentrated-liquidity pool. Nobody — not even us — gets a head start.</p>
+        <div class="steps">
+          <div class="step"><div class="num">01 / DEFINE</div><h3>Name your token</h3><p>Pick a name, ticker and image. Supply is fixed at 1B. That's the whole form.</p></div>
+          <div class="step"><div class="num">02 / SIGN</div><h3>One transaction</h3><p>We deploy a canonical NEP-141, mint the supply and seed a permanent Rhea pool — atomically.</p></div>
+          <div class="step"><div class="num">03 / EARN</div><h3>Collect your fees</h3><p>Trading opens instantly. Up to 100% of the creator fee is yours — split live between claimable wNEAR and auto-buyback.</p></div>
+        </div>
+      </div>
+
+      <div class="tsec-panel" id="p-why" data-panel="why" role="tabpanel" hidden>
+        <div class="eyebrow">Why FastLaunch</div>
+        <h2>Everything a launchpad charges for — we don't.</h2>
+        <div class="compare">
+          <table>
+            <thead><tr><th>&nbsp;</th><th class="colhead-us">FastLaunch</th></tr></thead>
+            <tbody>
+              <tr><td class="feat">Trading fee</td><td class="us">1% flat</td></tr>
+              <tr><td class="feat">Creator fee share</td><td class="us">up to 100%</td></tr>
+              <tr><td class="feat">Liquidity</td><td class="us">Permanent · locked</td></tr>
+              <tr><td class="feat">Presale / team allocation</td><td class="us">None</td></tr>
+              <tr><td class="feat">Open source</td><td class="us">Fully</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -128,6 +135,24 @@
     <span>© 2026 · FastLaunch</span>
   </div>
 </footer>
+<script>
+(function(){
+  var sec=document.getElementById('learn'); if(!sec)return;
+  var tabs=[].slice.call(sec.querySelectorAll('.tsec-tab'));
+  var panels=[].slice.call(sec.querySelectorAll('.tsec-panel'));
+  function show(name){
+    tabs.forEach(function(t){var on=t.dataset.panel===name;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false');});
+    panels.forEach(function(p){var on=p.dataset.panel===name;p.classList.toggle('on',on);p.hidden=!on;});
+  }
+  sec.querySelector('.tabsec-nav').addEventListener('click',function(e){
+    var b=e.target.closest('.tsec-tab'); if(b)show(b.dataset.panel);
+  });
+  // Subnav deep-links select the matching tab, then scroll the section in.
+  document.querySelectorAll('.subnav a[data-goto]').forEach(function(a){
+    a.addEventListener('click',function(){show(a.dataset.goto);});
+  });
+})();
+</script>
 <script src="nav.js"></script>
 </body>
 </html>
