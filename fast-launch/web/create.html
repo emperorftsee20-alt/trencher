@@ -28,10 +28,11 @@
   <div class="wrap">
     <div class="page-head">
       <span class="tag">Fair launch · 1 transaction</span>
-      <h1>Launch your token</h1>
+      <h1>Launch your token<span class="cur"></span></h1>
       <p>Fill the form, sign once. We deploy the token, mint the supply and seed a permanent pool — atomically.</p>
     </div>
 
+    <div class="create-grid">
     <form class="form-card" id="launchForm" autocomplete="off">
       <div class="form-sec">Identity</div>
       <div class="row2">
@@ -66,6 +67,14 @@
       </div>
 
       <div class="form-sec">Launch parameters</div>
+      <div class="grp">
+        <label class="lbl">Launch tier</label>
+        <div class="seg-tabs" id="tierTabs" role="tablist">
+          <button type="button" class="seg-tab on" data-tier="economy" role="tab" aria-selected="true">Economy</button>
+          <button type="button" class="seg-tab" data-tier="express" role="tab" aria-selected="false">Express <span class="seg-star">★</span></button>
+        </div>
+        <div class="note" id="tierNote">Baseline tier — a standard starting price and depth.</div>
+      </div>
       <div class="row2">
         <div class="grp">
           <label class="lbl">Total supply</label>
@@ -74,33 +83,36 @@
         <div class="grp">
           <label class="lbl" for="pair">Pair</label>
           <select class="inp" id="pair">
-            <option value="wnear">wNEAR</option>
-            <option value="usdc">USDC</option>
+            <option value="wnear">NEAR</option>
+            <option value="stock" disabled>Stock · soon</option>
           </select>
         </div>
       </div>
-      <div class="form-sec">Fee split</div>
+      <div class="form-sec">Fees</div>
       <div class="grp">
-        <div class="locked"><span class="v">Trading fee <b class="accent">1%</b> · protocol keeps <b>10%</b></span><span class="t">90 / 10</span></div>
+        <div class="locked"><span class="v">Trading fee</span><b class="accent">1%</b></div>
+      </div>
+      <div class="grp">
+        <div class="locked"><span class="v">Creator fee</span><b class="accent">up to 100%</b></div>
       </div>
       <div class="grp">
         <div class="alloc" id="alloc">
-          <div class="alloc-hint">Split your <b class="accent">90%</b> share across three destinations. They must total <b>100%</b>.</div>
+          <div class="alloc-hint">Choose how your creator fee is split. Must total <b>100%</b>.</div>
           <div class="alloc-bar"><span class="seg seg-c" id="segC"></span><span class="seg seg-b" id="segB"></span><span class="seg seg-h" id="segH"></span></div>
           <div class="alloc-row">
-            <label><span class="dot dot-c"></span> Creator fee <span class="sub">claimable wNEAR</span></label>
+            <label><span class="dot dot-c"></span><span class="al-txt">Creator fee<span class="sub">claimable wNEAR</span></span></label>
             <input type="number" id="aC" min="0" max="100" step="5" value="70" /><span class="pct">%</span>
           </div>
           <div class="alloc-row">
-            <label><span class="dot dot-b"></span> Auto-buyback &amp; burn <span class="sub">deflationary</span></label>
+            <label><span class="dot dot-b"></span><span class="al-txt">Auto-buyback &amp; burn<span class="sub">deflationary</span></span></label>
             <input type="number" id="aB" min="0" max="100" step="5" value="20" /><span class="pct">%</span>
           </div>
           <div class="alloc-row">
-            <label><span class="dot dot-h"></span> Holder rewards <span class="sub">pro-rata to holders</span></label>
+            <label><span class="dot dot-h"></span><span class="al-txt">Holder rewards<span class="sub">pro-rata to holders</span></span></label>
             <input type="number" id="aH" min="0" max="100" step="5" value="10" /><span class="pct">%</span>
           </div>
-          <div class="alloc-total" id="allocTotal">Total 100% · protocol keeps a flat 10% on top</div>
-          <div class="alloc-lock">🔒 Set this now — it locks at launch and can never be changed. Buyers can trust it.</div>
+          <div class="alloc-total" id="allocTotal">Total 100%</div>
+          <div class="alloc-lock">Set this now — it locks at launch and can never be changed.</div>
         </div>
       </div>
 
@@ -127,6 +139,35 @@
       <div class="note" id="formMsg" style="display:none"></div>
     </form>
 
+    <aside class="preview-card" id="previewCard" aria-label="Live preview">
+      <div class="pv-tag">Live preview</div>
+      <div class="pv-head">
+        <div class="pv-logo" id="pvLogo">◈</div>
+        <div class="pv-id">
+          <div class="pv-name" id="pvName">Your token</div>
+          <div class="pv-sym mono" id="pvSym">$TICKER · <span id="pvAcct">yourtoken</span>.fastlaunch.near</div>
+        </div>
+        <span class="pv-tier" id="pvTier">Economy</span>
+      </div>
+      <div class="pv-desc" id="pvDesc">One line on what this token is.</div>
+      <div class="pv-split">
+        <div class="pv-split-lab">Creator-fee split</div>
+        <div class="pv-bar"><span class="seg-c" id="pvC"></span><span class="seg-b" id="pvB"></span><span class="seg-h" id="pvH"></span></div>
+        <div class="pv-legend">
+          <span><i class="dot dot-c"></i>Creator <b id="pvLc">70%</b></span>
+          <span><i class="dot dot-b"></i>Buyback <b id="pvLb">20%</b></span>
+          <span><i class="dot dot-h"></i>Holders <b id="pvLh">10%</b></span>
+        </div>
+      </div>
+      <div class="pv-social" id="pvSocial"></div>
+      <div class="pv-meta">
+        <div class="row"><span>Total supply</span><b class="mono">1,000,000,000</b></div>
+        <div class="row"><span>Launch cost</span><b class="mono">~0.161 Ⓝ</b></div>
+        <div class="row"><span>Liquidity</span><b class="accent">Permanent · locked</b></div>
+      </div>
+    </aside>
+    </div>
+
 
 
   </div>
@@ -152,7 +193,7 @@
   function syncAlloc(){
     var c=num(aC),b=num(aB),h=num(aH),t=c+b+h;
     segC.style.width=c+'%';segB.style.width=b+'%';segH.style.width=h+'%';
-    if(t===100){allocTotal.textContent='Total 100% · protocol keeps a flat 10% on top';allocTotal.classList.remove('bad');}
+    if(t===100){allocTotal.textContent='Total 100%';allocTotal.classList.remove('bad');}
     else{allocTotal.textContent='Total '+t+'% — must equal 100% ('+(t>100?'over by '+(t-100):'add '+(100-t))+'%)';allocTotal.classList.add('bad');}
   }
   [aC,aB,aH].forEach(function(el){if(el)el.addEventListener('input',syncAlloc);});
@@ -167,14 +208,73 @@
   if(nameEl)nameEl.addEventListener('input',syncAcct);
   syncAcct();
 
-  var logo=document.getElementById('logo'),dl=document.getElementById('dropLbl');
+  var logo=document.getElementById('logo'),dl=document.getElementById('dropLbl'),logoUrl=null;
   if(logo)logo.addEventListener('change',function(){
-    if(logo.files&&logo.files[0]){dl.textContent='✓ '+logo.files[0].name;dl.style.color='var(--accent)';}
+    var f=logo.files&&logo.files[0]; if(!f)return;
+    if(logoUrl)URL.revokeObjectURL(logoUrl);
+    logoUrl=URL.createObjectURL(f);
+    dl.classList.add('has-img');
+    dl.textContent='';
+    var img=document.createElement('img'); img.className='drop-prev'; img.alt='logo preview'; img.src=logoUrl;
+    var name=document.createElement('span'); name.className='drop-name'; name.textContent=f.name;
+    var swap=document.createElement('span'); swap.className='drop-swap'; swap.textContent='Change';
+    dl.appendChild(img); dl.appendChild(name); dl.appendChild(swap);
   });
 
   var btn=document.getElementById('submitBtn'),msg=document.getElementById('formMsg');
   function refresh(){ btn.textContent = window.FLWallet&&FLWallet.get() ? 'Sign & launch' : 'Connect wallet to launch'; }
   window.addEventListener('fl:wallet',refresh); refresh();
+
+  var tier='economy';
+  (function(){
+    var tabs=document.getElementById('tierTabs'),note=document.getElementById('tierNote');
+    var COPY={
+      economy:'Baseline tier — a standard starting price and depth.',
+      express:'Premium start — deeper initial depth, plus a featured spot in the Express showcase for 10 minutes after launch.'
+    };
+    if(tabs)tabs.addEventListener('click',function(e){
+      var b=e.target.closest('.seg-tab'); if(!b)return;
+      [].forEach.call(tabs.querySelectorAll('.seg-tab'),function(x){x.classList.remove('on');x.setAttribute('aria-selected','false');});
+      b.classList.add('on'); b.setAttribute('aria-selected','true');
+      tier=b.dataset.tier; if(note)note.textContent=COPY[tier]||'';
+    });
+  })();
+
+  var PV_ICON={
+    x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    tg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>',
+    dc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
+    web:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>'
+  };
+  (function(){
+    var g=function(id){return document.getElementById(id);};
+    var symEl=g('sym'),descEl=g('desc'),xEl=g('x'),tgEl=g('tg'),dcEl=g('discord'),webEl=g('web');
+    var pvName=g('pvName'),pvSym=g('pvSym'),pvDesc=g('pvDesc'),pvTier=g('pvTier'),pvLogo=g('pvLogo'),pvSocial=g('pvSocial');
+    var pvC=g('pvC'),pvB=g('pvB'),pvH=g('pvH'),pvLc=g('pvLc'),pvLb=g('pvLb'),pvLh=g('pvLh');
+    if(!pvName)return;
+    function safeUrl(u){ u=(u||'').trim(); if(!u)return''; return /^https?:\/\//i.test(u)?u:'https://'+u; }
+    function link(u,k,lbl){ var h=safeUrl(u); if(!h)return ''; var a=document.createElement('a'); a.href=h; a.target='_blank'; a.rel='noopener noreferrer'; a.title=lbl; a.setAttribute('aria-label',lbl); a.innerHTML=PV_ICON[k]; return a.outerHTML; }
+    function syncPreview(){
+      var nm=(nameEl&&nameEl.value||'').trim();
+      pvName.textContent=nm||'Your token';
+      var sym=(symEl&&symEl.value||'').trim().toUpperCase()||'TICKER';
+      pvSym.textContent='$'+sym+' · '+(slug(nm)||'yourtoken')+'.fastlaunch.near';
+      pvDesc.textContent=(descEl&&descEl.value||'').trim()||'One line on what this token is.';
+      var on=document.querySelector('#tierTabs .seg-tab.on');
+      pvTier.textContent=(on&&on.dataset.tier==='express')?'Express':'Economy';
+      var c=num(aC),b=num(aB),h=num(aH),t=(c+b+h)||1;
+      pvC.style.width=(c/t*100)+'%';pvB.style.width=(b/t*100)+'%';pvH.style.width=(h/t*100)+'%';
+      pvLc.textContent=c+'%';pvLb.textContent=b+'%';pvLh.textContent=h+'%';
+      if(logoUrl){pvLogo.innerHTML='';var im=document.createElement('img');im.alt='';im.src=logoUrl;pvLogo.appendChild(im);}
+      else pvLogo.textContent='◈';
+      pvSocial.innerHTML=link(xEl&&xEl.value,'x','X')+link(tgEl&&tgEl.value,'tg','Telegram')+link(dcEl&&dcEl.value,'dc','Discord')+link(webEl&&webEl.value,'web','Website');
+    }
+    window.flSyncPreview=syncPreview;
+    [nameEl,symEl,descEl,xEl,tgEl,dcEl,webEl,aC,aB,aH].forEach(function(el){if(el)el.addEventListener('input',syncPreview);});
+    var tt=g('tierTabs'); if(tt)tt.addEventListener('click',syncPreview);
+    if(logo)logo.addEventListener('change',syncPreview);
+    syncPreview();
+  })();
 
   var form=document.getElementById('launchForm');
   if(form)form.addEventListener('submit',function(e){
@@ -186,9 +286,10 @@
     if(!name||!sym){msg.textContent='Add a token name and ticker first.';return;}
     var c=num(aC),b=num(aB),h=num(aH);
     if(c+b+h!==100){msg.textContent='Fee split must total 100% (now '+(c+b+h)+'%).';return;}
-    msg.textContent='UI only — signing not wired yet. Next: router.launch_token('+sym+', creator_bps='+c*100+', buyback_bps='+b*100+', holder_bps='+h*100+').';
+    msg.textContent='UI only — signing not wired yet. Next: router.launch_token('+sym+', tier='+tier+', creator_bps='+c*100+', buyback_bps='+b*100+', holder_bps='+h*100+').';
   });
 })();
 </script>
+<script src="nav.js"></script>
 </body>
 </html>
