@@ -1,7 +1,3 @@
-/* FastLaunch shared wallet/login modal — UI shell.
-   Login methods: external NEAR wallets (via near-wallet-selector, wired later) +
-   social login (Google / X) that DETERMINISTICALLY restores the SAME NEAR account
-   via a non-custodial MPC service — never a fresh keypair. Demo state only for now. */
 (function(){
   var KEY='fl_demo_acct';
   var METHODS={
@@ -43,8 +39,6 @@
   function close(){ if(modal)modal.classList.remove('on'); }
 
   function pick(k){
-    // DEMO: real build hands off to wallet-selector (external) or the MPC social
-    // provider (google/x), both of which return a persistent account id.
     var acct = (k==='google'||k==='x') ? 'you.near' : 'demo.near';
     localStorage.setItem(KEY, JSON.stringify({acct:acct,via:k}));
     close(); apply();
@@ -54,7 +48,6 @@
 
   function apply(){
     var s=state();
-    // connect buttons -> account chip (or back to button)
     document.querySelectorAll('[data-connect]').forEach(function(el){
       if(s){
         el.outerHTML='<span class="acct" data-connect><span class="dot"></span>'+s.acct
@@ -66,7 +59,6 @@
         el.outerHTML='<button class="btn btn-ghost" data-connect>Connect wallet</button>';
       });
     }
-    // notify pages
     window.dispatchEvent(new CustomEvent('fl:wallet',{detail:s}));
   }
 

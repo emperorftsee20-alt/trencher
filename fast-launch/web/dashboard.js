@@ -1,7 +1,4 @@
 (function(){
-  // sample data — replaced by router view methods when the contract ships.
-  // fee split per token sums to 100 of the creator's 90% pool: cr=creator, bb=buyback, hd=holders.
-  // the split is FIXED at launch (immutable) — the dashboard shows it read-only and lets you claim.
   var LAUNCHES=[
     {name:"Comet",sym:"CMET",ic:"☄️",price:"0.00042",earned:"212.9",claimable:"31.4",cr:70,bb:20,hd:10},
     {name:"Green Candle",sym:"GRN",ic:"🟢",price:"0.0247",earned:"88.1",claimable:"9.8",cr:40,bb:60,hd:0},
@@ -37,7 +34,6 @@
   }
   function render(){ holdings.innerHTML=holdings.querySelector('.head').outerHTML+LAUNCHES.map(row).join(''); }
 
-  // claim
   document.getElementById('claimAll').addEventListener('click',function(){
     this.textContent='UI only — router.claim_creator_fees() not wired yet';
     this.disabled=true;

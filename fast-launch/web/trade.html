@@ -31,7 +31,6 @@
     <p class="lead">Every swap routes through the token's permanent Rhea pool. A flat 1% trading fee funds the creator, holder rewards and the buyback — 10% goes to the protocol treasury.</p>
 
     <div class="trade-grid">
-      <!-- chart + token info -->
       <div class="panel">
         <div class="chart-head">
           <div class="tlogo" id="tLogo">☄️</div>
@@ -91,7 +90,6 @@
         </div>
       </div>
 
-      <!-- swap panel -->
       <div class="panel swap">
         <div class="swap-title"><h3>Swap</h3><span class="bbtag" id="sideTag">BUY</span></div>
         <div class="swfield">
@@ -103,11 +101,27 @@
         </div>
         <div class="swap-mid"><button class="arr" id="flip" title="Flip direction">↓</button></div>
         <div class="swfield">
-          <div class="top"><span>You receive (est.)</span><span>slippage 1%</span></div>
+          <div class="top"><span>You receive (est.)</span><span id="slipInline">slippage 1%</span></div>
           <div class="swap-row">
             <input class="swap-amt" id="toAmt" placeholder="0.0" readonly />
             <span class="asset" id="toAsset"><span class="d">☄️</span> CMET</span>
           </div>
+        </div>
+        <div class="slip">
+          <div class="slip-lab"><span>Slippage tolerance</span><b class="cur" id="slipVal">1%</b></div>
+          <div class="slip-opts" id="slipOpts">
+            <button type="button" data-slip="0.1">0.1%</button>
+            <button type="button" data-slip="0.5">0.5%</button>
+            <button type="button" class="on" data-slip="1">1%</button>
+            <button type="button" data-slip="5">5%</button>
+            <button type="button" data-slip="10">10%</button>
+            <button type="button" data-slip="custom">Custom</button>
+            <div class="slip-custom" id="slipCustom" style="display:none">
+              <input id="slipInp" inputmode="decimal" placeholder="1.0" maxlength="5" />
+              <span class="pc">%</span>
+            </div>
+          </div>
+          <div class="slip-warn" id="slipWarn"></div>
         </div>
         <div class="sd">
           <div class="row"><span>Rate</span><b>1 Ⓝ ≈ 2,380 CMET</b></div>
@@ -125,14 +139,17 @@
 <footer>
   <div class="wrap foot">
     <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
-    <span class="badge-oss">open source · built in public</span>
+    <nav class="foot-social" aria-label="Official channels">
+      <a href="https://x.com/FastLaunch_Near" target="_blank" rel="noopener noreferrer" data-social="x" aria-label="FastLaunch on X" title="FastLaunch on X">𝕏</a>
+      <a href="docs.html">Docs</a>
+    </nav>
     <span>© 2026 · FastLaunch</span>
   </div>
 </footer>
 <script src="wallet.js"></script>
 <script>
 (function(){
-  var RATE=2380, FEE=0.01;
+  var RATE=2380, FEE=0.01, SLIP=1;
   var from=document.getElementById('fromAmt'),to=document.getElementById('toAmt');
   var fee=document.getElementById('feeVal'),min=document.getElementById('minVal');
   var side='buy',sideTag=document.getElementById('sideTag'),fromLbl=document.getElementById('fromLbl');
@@ -144,9 +161,42 @@
     var out=side==='buy'?v*RATE*(1-FEE):v/RATE*(1-FEE);
     to.value=v?out.toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5}):'';
     fee.textContent=v?(v*FEE).toLocaleString(undefined,{maximumFractionDigits:5})+(side==='buy'?' Ⓝ':' CMET'):'—';
-    min.textContent=v?(out*0.99).toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5})+(side==='buy'?' CMET':' Ⓝ'):'—';
+    min.textContent=v?(out*(1-SLIP/100)).toLocaleString(undefined,{maximumFractionDigits:side==='buy'?0:5})+(side==='buy'?' CMET':' Ⓝ'):'—';
   }
   from.addEventListener('input',calc);
+
+  (function(){
+    var opts=document.getElementById('slipOpts'),custom=document.getElementById('slipCustom'),
+        inp=document.getElementById('slipInp'),val=document.getElementById('slipVal'),
+        inline=document.getElementById('slipInline'),warn=document.getElementById('slipWarn');
+    function fmt(n){return (Math.round(n*100)/100)+'%';}
+    function warnFor(s){
+      if(!(s>0)) return 'Enter a slippage above 0%.';
+      if(s<0.1)  return 'Very low — the trade may fail if the price moves at all.';
+      if(s>10)   return 'High — you may receive noticeably less than quoted.';
+      return '';
+    }
+    function apply(s){
+      SLIP=s; val.textContent=fmt(s); if(inline)inline.textContent='slippage '+fmt(s);
+      var w=warnFor(s); warn.textContent=w; warn.classList.toggle('on',!!w);
+      calc();
+    }
+    opts.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b)return;
+      [].forEach.call(opts.querySelectorAll('button'),function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      if(b.dataset.slip==='custom'){
+        custom.style.display='flex'; custom.classList.add('on'); inp.focus();
+        var s=parseFloat(inp.value); apply(isNaN(s)?SLIP:s);
+      }else{
+        custom.style.display='none'; custom.classList.remove('on');
+        apply(parseFloat(b.dataset.slip));
+      }
+    });
+    inp.addEventListener('input',function(){
+      var s=parseFloat(inp.value); if(!isNaN(s))apply(s); else {warn.textContent='';warn.classList.remove('on');}
+    });
+  })();
   document.getElementById('flip').addEventListener('click',function(){
     side=side==='buy'?'sell':'buy';
     sideTag.textContent=side.toUpperCase();
@@ -165,13 +215,9 @@
     msg.textContent='UI only — signing not wired yet. Next: near wallet-selector → router.swap(side='+side+', amount='+(from.value||0)+', min_out).';
   });
 
-  // pick token from ?t= (explore links) — layout only for now
   var t=new URLSearchParams(location.search).get('t');
   if(t){t=t.toUpperCase();document.getElementById('pairTitle').textContent='Swap $'+t;document.getElementById('tSym').textContent='$'+t+' · wNEAR pair';}
 
-  // token community links — the X / Telegram / Discord / Website the creator entered on
-  // the Create form at launch. Demo values here; the real build reads them from the
-  // token's on-chain metadata (router.get_launch(token_id).socials). Hide any that are unset.
   var SOCIALS={x:'https://x.com/cometdemo',tg:'https://t.me/cometdemo',dc:'https://discord.gg/cometdemo',web:'https://cometdemo.xyz'};
   (function(){
     var map={soX:SOCIALS.x,soTg:SOCIALS.tg,soDc:SOCIALS.dc,soWeb:SOCIALS.web};
@@ -181,12 +227,6 @@
     });
   })();
 
-  // token supply & burn info — shown in the token-info panel.
-  // Demo values; the real build reads them from view calls:
-  //   supply0  = token.ft_total_supply()                  (initial 1B, minted once, never re-minted)
-  //   burned   = balance of the burn account (null.near / router burn sink)
-  //   feesN    = router.get_launch(token_id).fees_collected  (lifetime trading fees, in wNEAR)
-  // Supply after burn = supply0 - burned (supply only ever shrinks via auto-buyback&burn).
   var SUPPLY0=1000000000, BURNED=12400000, FEES_N=342;
   function compact(n){
     if(n>=1e9)return (n/1e9).toLocaleString(undefined,{maximumFractionDigits:2})+'B';
@@ -203,11 +243,7 @@
     set('tNet',compact(net));
   })();
 
-  // holder distribution — % of total supply held by the permanent LP, the top 10
-  // wallets, the next 11–100, and everyone else. Demo values; the real build reads
-  // balances from the token's holder set (indexer / router.get_holders(token_id)).
-  // Concentration hint judges the top-10 share of the *circulating* (non-LP) supply.
-  var HOLD={lp:58,top:8,mid:20,rest:14}; // must total 100
+  var HOLD={lp:58,top:8,mid:20,rest:14};
   (function(){
     var setW=function(id,v){var el=document.getElementById(id);if(el)el.style.width=v+'%';};
     var setT=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v+'%';};
@@ -220,15 +256,6 @@
         +' · top 10 hold '+top10+'% of circulating';
     }
   })();
-
-  // scanner deep-links. FastLaunch seeds a real Rhea pool at launch, so DexScreener
-  // and GeckoTerminal auto-index the token on NEAR mainnet. Once the router returns
-  // the token account id + pool id, point each link at that pair:
-  //   scDex.href   = 'https://dexscreener.com/near/'          + poolId;
-  //   scGecko.href = 'https://www.geckoterminal.com/near/pools/' + poolId;
-  //   scRhea.href  = 'https://rhea.finance/#/'                 + tokenId + '|wrap.near';
-  //   scExp.href   = 'https://nearblocks.io/token/'            + tokenId;
-  // (GMGN and DexTools don't index NEAR, so they're intentionally omitted.)
 })();
 </script>
 </body>

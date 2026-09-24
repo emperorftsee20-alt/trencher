@@ -51,17 +51,15 @@
 <footer>
   <div class="wrap foot">
     <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
-    <span class="badge-oss">open source · built in public</span>
+    <nav class="foot-social" aria-label="Official channels">
+      <a href="https://x.com/FastLaunch_Near" target="_blank" rel="noopener noreferrer" data-social="x" aria-label="FastLaunch on X" title="FastLaunch on X">𝕏</a>
+      <a href="docs.html">Docs</a>
+    </nav>
     <span>© 2026 · FastLaunch</span>
   </div>
 </footer>
 <script>
 (function(){
-  // sample data — replaced by on-chain view calls when the router ships.
-  // socials = the links the creator entered on the Create form at launch
-  // (real build reads them from token metadata; any leg left unset is hidden).
-  // watchers = wallets watching the token; buys = 24h buy count. Real build reads
-  // both from the router (watch list + swap events); demo numbers here.
   var TOKENS=[
     {name:"Comet",sym:"CMET",ic:"☄️",price:"0.00042",chg:+38.4,vol:"128K",holders:"612",age:"2h",watchers:1840,buys:512,socials:{x:"https://x.com/cometdemo",tg:"https://t.me/cometdemo",dc:"https://discord.gg/cometdemo",web:"https://cometdemo.xyz"}},
     {name:"Near Doge",sym:"NDOGE",ic:"🐕",price:"0.00915",chg:+12.1,vol:"84K",holders:"421",age:"6h",watchers:920,buys:288,socials:{x:"https://x.com/neardoge",tg:"https://t.me/neardoge"}},
@@ -70,7 +68,6 @@
     {name:"Green Candle",sym:"GRN",ic:"🟢",price:"0.0247",chg:+91.2,vol:"356K",holders:"2.0K",age:"3h",watchers:2600,buys:890},
     {name:"Rhea Pool",sym:"RHEA",ic:"🌊",price:"0.0088",chg:-1.2,vol:"73K",holders:"506",age:"2d",watchers:560,buys:132,socials:{tg:"https://t.me/rheapool",web:"https://rhea.finance"}}
   ];
-  // parse "356K" / "1.2K" / "2.0M" → number, for sorting on display strings.
   function num(s){
     if(typeof s==='number')return s;
     var m=String(s).trim().match(/^([\d.]+)\s*([KMB]?)/i);
@@ -99,8 +96,6 @@
       +'<div style="text-align:right"><span>Holders</span>'+t.holders+'</div></div>'
       +socialRow(t.socials)+'</div>';
   }
-  // King of the Hill = the token with the most momentum right now. Demo blend of
-  // 24h buys + watchers + positive price move; real build ranks on router metrics.
   function momentum(t){return t.buys + t.watchers*0.5 + Math.max(t.chg,0)*4;}
   function renderKoth(){
     var koth=document.getElementById('koth'); if(!koth)return;
@@ -128,12 +123,9 @@
     else if(sort==='buy')list.sort(function(a,b){return b.buys-a.buys});
     else if(sort==='gain')list.sort(function(a,b){return b.chg-a.chg});
     else if(sort==='lose')list.sort(function(a,b){return a.chg-b.chg});
-    // 'new' keeps authored order (newest first)
     feed.innerHTML=list.length?list.map(card).join(''):'<div class="empty">No tokens match “'+term+'”.</div>';
   }
   q.addEventListener('input',render);
-  // cards are divs (so social <a>s can nest) — navigate on click, except when a
-  // community link inside the card was clicked (let it open in its own tab).
   feed.addEventListener('click',function(e){
     if(e.target.closest('.tkn-social'))return;
     var c=e.target.closest('.tkn'); if(c&&c.dataset.href)location.href=c.dataset.href;

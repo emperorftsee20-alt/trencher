@@ -18,7 +18,7 @@
       <a href="index.html#how">How it works</a>
       <a href="explore.html">Explore</a>
       <a href="index.html#compare">Why us</a>
-      <a href="#">Docs</a>
+      <a href="docs.html">Docs</a>
     </div>
     <button class="btn btn-ghost" data-connect>Connect wallet</button>
   </div>
@@ -46,6 +46,14 @@
             <span class="s">$</span>
           </div>
         </div>
+      </div>
+      <div class="grp">
+        <label class="lbl">Token account</label>
+        <div class="acct-prev" id="acctPrev">
+          <span class="mono"><b id="acctName">yourtoken</b>.fastlaunch.near</span>
+          <span class="tag-mini">on-chain id</span>
+        </div>
+        <div class="note" style="margin-top:6px">Every launch is a sub-account of <code>fastlaunch.near</code>. The shared suffix is a built-in badge of authenticity — only the protocol can create it, so no copycat can mint the same id.</div>
       </div>
       <div class="grp">
         <label class="lbl">Logo</label>
@@ -97,7 +105,7 @@
       </div>
 
 
-      <div class="form-sec">Socials <span style="color:var(--faint);text-transform:none;letter-spacing:0">· optional</span></div>
+      <div class="form-sec">Token socials <span style="color:var(--faint);text-transform:none;letter-spacing:0">· your token's own links · optional</span></div>
       <div class="row2">
         <div class="grp"><input class="inp" id="x" placeholder="x.com/handle" /></div>
         <div class="grp"><input class="inp" id="tg" placeholder="t.me/group" /></div>
@@ -127,14 +135,16 @@
 <footer>
   <div class="wrap foot">
     <span class="mono">◈ FastLaunch · fair launches on NEAR</span>
-    <span class="badge-oss">open source · built in public</span>
+    <nav class="foot-social" aria-label="Official channels">
+      <a href="https://x.com/FastLaunch_Near" target="_blank" rel="noopener noreferrer" data-social="x" aria-label="FastLaunch on X" title="FastLaunch on X">𝕏</a>
+      <a href="docs.html">Docs</a>
+    </nav>
     <span>© 2026 · FastLaunch</span>
   </div>
 </footer>
 <script src="wallet.js"></script>
 <script>
 (function(){
-  // three-way fee-share allocation (creator / buyback / holders) — must total 100%
   var aC=document.getElementById('aC'),aB=document.getElementById('aB'),aH=document.getElementById('aH');
   var segC=document.getElementById('segC'),segB=document.getElementById('segB'),segH=document.getElementById('segH');
   var allocTotal=document.getElementById('allocTotal');
@@ -147,6 +157,15 @@
   }
   [aC,aB,aH].forEach(function(el){if(el)el.addEventListener('input',syncAlloc);});
   syncAlloc();
+
+  var nameEl=document.getElementById('name'),acctName=document.getElementById('acctName');
+  function slug(s){
+    return (s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-')
+      .replace(/^-+|-+$/g,'').slice(0,32);
+  }
+  function syncAcct(){ if(acctName)acctName.textContent = slug(nameEl&&nameEl.value) || 'yourtoken'; }
+  if(nameEl)nameEl.addEventListener('input',syncAcct);
+  syncAcct();
 
   var logo=document.getElementById('logo'),dl=document.getElementById('dropLbl');
   if(logo)logo.addEventListener('change',function(){
