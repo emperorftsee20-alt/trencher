@@ -145,7 +145,7 @@ body {
   transform: translateY(var(--lift));
   /* spring-based release */
   transition:
-    transform 0.55s cubic-bezier(0.34, 1.7, 0.5, 1),
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.3s ease,
     color 0.2s ease,
     background 0.2s ease;
@@ -175,8 +175,8 @@ body {
 .field:focus-visible,
 .chip:focus-visible,
 a:focus-visible {
-  outline: 1px solid color-mix(in srgb, var(--fg) 55%, transparent);
-  outline-offset: 2px;
+  outline: 2px solid color-mix(in srgb, var(--fg) 70%, transparent);
+  outline-offset: 3px;
 }
 .btn:disabled {
   opacity: 0.45;
@@ -431,6 +431,24 @@ input[type="range"] {
   }
   to {
     transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-sm,
+  .chip {
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .neu,
+  .neu-flat,
+  .neu-inset,
+  .btn,
+  .field,
+  .chip[data-active="true"] {
+    border: 1px solid ButtonText;
   }
 }
 

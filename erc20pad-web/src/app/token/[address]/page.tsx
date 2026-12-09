@@ -5,6 +5,7 @@ import { useState } from "react";
 import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import { TVChart } from "@/components/charts";
+import { LoadError } from "@/components/states";
 import { WatchStar } from "@/components/TokenTable";
 import { TradePanel } from "@/components/TradePanel";
 import { Addr, Badge, Chips, DataStatus, Empty, Notice, Panel, Skeleton, SkeletonRows, Stat, TokenLogo } from "@/components/ui";
@@ -20,9 +21,10 @@ export default function TokenPage() {
   const { address } = useParams<{ address: string }>();
   const { address: me } = useAccount();
   const [tab, setTab] = useState<Tab>("overview");
-  const { data, isLoading, error } = useApi<any>(`/api/tokens/${address}`, 10000);
+  const { data, isLoading, error, refetch } = useApi<any>(`/api/tokens/${address}`, 10000);
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-96 w-full" /></div>;
-  if (error || !data?.view) return <Panel><Empty title="Token not found in the index">Only tokens launched through the ERC20PAD factory and indexed from the chain appear here. {String(error ?? "")}</Empty></Panel>;
+  if (error) return <LoadError error={error} onRetry={() => refetch()} what="this token" />;
+  if (!data?.view) return <Panel><Empty title="Token not found">Only tokens launched through the ERC20PAD factory and indexed from the chain appear here.</Empty></Panel>;
   const v = data.view, meta = data.metadata, live = data.live;
   const isCreator = me?.toLowerCase() === v.creator;
   const buy = (live?.buyTaxBps ?? v.buyTaxBps) / 100, sell = (live?.sellTaxBps ?? v.sellTaxBps) / 100;
@@ -65,7 +67,7 @@ export default function TokenPage() {
           </Panel>
           <Panel title="Details">
             <dl className="space-y-3 text-[12.5px]">
-              {[["Contract", <Addr key="a" a={v.address} n={6} />], ["Pool (Uniswap V2)", <Addr key="p" a={v.pair} n={6} />], ["Quote asset", `${v.quoteSymbol}`], ["Creator", <Addr key="c" a={v.creator} n={6} />], ["Launched", new Date(v.createdAt).toUTCString()], ["Price & chart source", "Pool " + v.pair.slice(0, 8) + "… only"]].map(([k, val]: any) => (
+              {[["Contract", <Addr key="a" a={v.address} n={6} />], ["Pool (Uniswap V3)", <Addr key="p" a={v.pair} n={6} />], ["Quote asset", `${v.quoteSymbol}`], ["Creator", <Addr key="c" a={v.creator} n={6} />], ["Launched", new Date(v.createdAt).toUTCString()], ["Price & chart source", "Pool " + v.pair.slice(0, 8) + "… only"]].map(([k, val]: any) => (
                 <div key={k} className="flex justify-between gap-4"><dt className="text-faint">{k}</dt><dd className="mono text-right">{val}</dd></div>
               ))}
             </dl>
@@ -159,7 +161,7 @@ function Tokenomics({ v, live }: { v: any; live: any }) {
           <li>• Creator can only <b>lower</b> buy/sell tax (never raise; hard cap 4%).</li>
           <li>• Creator can withdraw the creator allocation; protocol funds go only to the immutable treasury.</li>
           <li>• Tax applies only to transfers to/from the pool - wallet transfers are tax-free.</li>
-          <li>• Third-party LP add/remove through the router is treated as sell/buy-direction and taxed (Uniswap V2 limitation).</li>
+          <li>• Taxes are taken in token units on pool buys and distributed on-chain.</li>
           <li>• Contracts are unaudited testnet software.</li>
         </ul>
         <p className="mt-3 text-[12px]"><a className="text-muted underline underline-offset-4" href={explorerAddr(v.feeDistributor)} target="_blank" rel="noreferrer">FeeDistributor ↗</a> · <a className="text-muted underline underline-offset-4" href={explorerAddr(v.rewards)} target="_blank" rel="noreferrer">HolderRewards ↗</a></p>

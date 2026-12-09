@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * TradingView datafeed backed by the ERC20PAD indexer (/api/candles).
- * TradingView is the chart FRONTEND only; every bar originates from indexed Uniswap V2 swaps of the token's single
+ * TradingView is the chart FRONTEND only; every bar originates from indexed Uniswap V3 swaps of the token's single
  * launch pool. No synthetic candles, no fabricated volume, no gap filling.
  */
 const SUPPORTED = ["1", "5", "15", "60", "240", "1D"];
@@ -27,20 +27,20 @@ export function createDatafeed(token: string, name: string, unit: "usd" | "quote
         const last = r.bars[r.bars.length - 1]?.close ?? 1e-6;
         const digits = Math.min(18, Math.max(4, Math.ceil(-Math.log10(last)) + 4));
         onResolve({
-          name, ticker: token, description: `${name} · Uniswap V2 pool (Sepolia)`, type: "crypto", session: "24x7", timezone: "Etc/UTC",
-          exchange: "Uniswap V2 · Sepolia", listed_exchange: "Uniswap V2 · Sepolia", format: "price", minmov: 1, pricescale: Math.pow(10, digits),
+          name, ticker: token, description: `${name} · Uniswap V3 pool (Sepolia)`, type: "crypto", session: "24x7", timezone: "Etc/UTC",
+          exchange: "Uniswap V3 · Sepolia", listed_exchange: "Uniswap V3 · Sepolia", format: "price", minmov: 1, pricescale: Math.pow(10, digits),
           has_intraday: true, has_daily: true, has_weekly_and_monthly: false, supported_resolutions: SUPPORTED, volume_precision: 2, data_status: "streaming",
         });
-      } catch (e) {
-        onError(String(e));
+      } catch {
+        onError("The chart data could not be loaded. It will retry automatically.");
       }
     },
     getBars: async (_s: any, resolution: string, p: any, onResult: any, onError: any) => {
       try {
         const r = await candles(token, resolution, unit, p.from, p.to);
         onResult(r.bars, { noData: r.bars.length === 0 });
-      } catch (e) {
-        onError(String(e));
+      } catch {
+        onError("The chart data could not be loaded. It will retry automatically.");
       }
     },
     subscribeBars: (_s: any, resolution: string, onTick: any, uid: string) => {
